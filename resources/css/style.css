@@ -1,0 +1,188 @@
+:root {
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --color-brand-orange: #f6911d;
+    --color-brand-black: #231f20;
+    --cursor-x: 50%;
+    --cursor-y: 50%;
+    --cursor-dx: 0px;
+    --cursor-dy: 0px;
+    --cursor-radius: 220px;
+}
+
+html {
+    scroll-padding-top: 5rem;
+}
+
+body {
+    position: relative;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    color: var(--color-brand-black);
+    background: white;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: repeating-radial-gradient(circle, rgba(189, 188, 186, 0.35) 0px, rgba(246, 145, 29, 0) 10px);
+    background-size: 6px 6px;
+    pointer-events: none;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: repeating-radial-gradient(circle, rgba(119, 118, 117, 0.35) 0px, rgba(246, 145, 29, 0) 10px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.150s ease;
+    transform: translate(calc(var(--cursor-dx) * 0.18), calc(var(--cursor-dy) * 0.18));
+    mask-image: radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) var(--cursor-radius));
+    -webkit-mask-image: radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) var(--cursor-radius));
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+}
+
+body.has-cursor::after {
+    opacity: 1;
+    animation: organic 3s ease-in-out infinite;
+}
+
+@keyframes organic {
+
+    0%,
+    100% {
+        --cursor-radius: 240px;
+        transform: scale(1.02);
+        filter: blur(1px) contrast(1.1);
+    }
+
+    50% {
+        --cursor-radius: 180px;
+        transform: scale(1);
+        filter: blur(2.2px) contrast(1.2);
+    }
+}
+
+
+::selection {
+    background: var(--color-brand-orange);
+    color: white;
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.card-hover {
+    transition: all 0.5s;
+}
+
+.card-hover:hover {
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.12);
+    transform: translateY(-8px);
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+.animate-float {
+    animation: float 6s ease-in-out infinite;
+}
+
+/* Custom brand utilities (Tailwind CDN does not include theme colors) */
+.text-brand-black {
+    color: var(--color-brand-black);
+}
+
+.text-brand-orange {
+    color: var(--color-brand-orange);
+}
+
+.bg-brand-orange {
+    background-color: var(--color-brand-orange);
+}
+
+.bg-brand-black {
+    background-color: var(--color-brand-black);
+}
+
+.border-brand-orange {
+    border-color: var(--color-brand-orange);
+}
+
+.hover\:bg-brand-black:hover {
+    background-color: var(--color-brand-black);
+}
+
+.hover\:text-brand-black:hover {
+    color: var(--color-brand-black);
+}
+
+.bg-brand-orange\/10 {
+    background-color: rgba(242, 125, 38, 0.1);
+}
+
+.bg-brand-orange\/5 {
+    background-color: rgba(242, 125, 38, 0.05);
+}
+
+.shadow-brand-orange\/20 {
+    box-shadow: 0 25px 50px rgba(242, 125, 38, 0.2);
+}
+
+/* Cursor-following particle trail */
+.cursor-particle {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: rgba(246, 145, 29, 0.8);
+    pointer-events: none;
+    will-change: transform, opacity;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+body.has-cursor .cursor-particle {
+    opacity: 1;
+}
+/* Style pour les options du select */
+select option:checked,
+select option:hover,
+select option:focus,
+select option:active {
+    background-color: var(--color-brand-orange) !important;
+    color: white !important;
+}
+
+/* Style pour les options du select */
+select option:checked,
+select option:hover,
+select option:focus,
+select option:active {
+    background-color: var(--color-brand-orange) !important;
+    color: white !important;
+}

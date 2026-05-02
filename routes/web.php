@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\BlogController;
+use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\SolutionController;
+use App\Http\Controllers\WebController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,8 +22,22 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::view('/', 'public.home')->name('home')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+// Route::view('/', 'public.home')->name('home')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/', [WebController::class, 'home'])->name('home')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/infra', [WebController::class, 'infra'])->name('infra')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/networks', [WebController::class, 'networks'])->name('networks')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/phone', [WebController::class, 'phone'])->name('phone')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/security', [WebController::class, 'security'])->name('security')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/cloud', [WebController::class, 'cloud'])->name('cloud')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/development', [WebController::class, 'development'])->name('development')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/a-propos', [WebController::class, 'about'])->name('about')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/communaute', [WebController::class, 'community'])->name('community')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/contact', [WebController::class, 'contact'])->name('contact');
 
+// Solutions
+Route::get('/solutions/smart-mining', [SolutionController::class, 'smartMining'])->name('solutions.smart-mining')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+
+Route::post('/upload-image', [BlogController::class, 'uploadImage'])->name('upload-image');
 // Route de test pour analytics
 Route::get('/test-analytics', function () {
     return view('public.home');
@@ -58,9 +75,9 @@ Route::get('/test-blog/{blog}', function ($blogId) {
     $blog = new \App\Models\Blog();
     $blog->id = $blogId;
     $blog->exists = true;
-    
+
     return response()->json([
-        'blog_id' => $blogId, 
+        'blog_id' => $blogId,
         'message' => 'Blog content view tracked!',
         'blog' => $blog
     ]);
@@ -69,18 +86,18 @@ Route::get('/test-blog/{blog}', function ($blogId) {
 // Route de test pour déclencher daily metrics
 Route::get('/test-daily-metrics', function () {
     $today = now()->format('Y-m-d');
-    
+
     // Créer plusieurs métriques pour tester
     $pageViews = \App\Models\Analytics\DailyMetric::incrementMetric('page_views', $today, 1);
     $uniqueVisitors = \App\Models\Analytics\DailyMetric::incrementMetric('unique_visitors', $today, 1);
     $newUsers = \App\Models\Analytics\DailyMetric::incrementMetric('new_users', $today, 1);
-    
+
     // Créer une métrique avec updateOrCreate directement
     $bounceRate = \App\Models\Analytics\DailyMetric::updateOrCreate(
         ['date' => $today, 'metric_name' => 'bounce_rate'],
         ['metric_value' => 25, 'metadata' => ['calculation' => 'test', 'sample_size' => 100]]
     );
-    
+
     return response()->json([
         'message' => 'Daily metrics created!',
         'metrics' => [
@@ -188,6 +205,15 @@ Route::prefix('admin')
                 Route::middleware(['permission:delete blogs'])->group(function () {
                     Route::delete('/{blog}', [BlogController::class, 'destroy'])->name('destroy');
                 });
+            });
+
+        Route::prefix('contacts')
+            ->name('contacts.')
+            ->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('index');
+                Route::get('/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('show');
+                Route::patch('/{contact}/read', [\App\Http\Controllers\Admin\ContactController::class, 'markAsRead'])->name('markAsRead');
+                Route::delete('/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'destroy'])->name('destroy');
             });
 
         Route::prefix('reports')

@@ -255,52 +255,214 @@ Displays all permissions and role assignments.
 
 ```
 app/
-├── Console/Commands/          # Custom Artisan commands
-│   ├── MakeAdminController.php
-│   └── SyncPermissions.php
+├── Console/
+│   └── Commands/              # Custom Artisan commands
+│       ├── MakeAdminController.php
+│       └── SyncPermissions.php
+├── Exceptions/
+│   └── Handler.php            # Exception handling
 ├── Http/
-│   ├── Controllers/Admin/     # Admin controllers
-│   │   ├── BlogController.php
-│   │   ├── UserController.php
-│   │   ├── PermissionController.php
-│   │   ├── ReportsController.php
-│   │   └── SettingController.php
-│   └── Middleware/            # Custom middleware
-│       ├── TrackPageViews.php
-│       ├── TrackUserActivity.php
-│       └── TrackContentViews.php
+│   ├── Controllers/
+│   │   ├── Admin/             # Admin panel controllers
+│   │   │   ├── BlogController.php
+│   │   │   ├── DashboardController.php
+│   │   │   ├── PermissionController.php
+│   │   │   ├── ReportsController.php
+│   │   │   ├── SettingController.php
+│   │   │   └── UserController.php
+│   │   ├── Auth/              # Authentication controllers
+│   │   │   ├── AuthenticatedSessionController.php
+│   │   │   ├── NewPasswordController.php
+│   │   │   ├── PasswordResetLinkController.php
+│   │   │   └── RegisteredUserController.php
+│   │   └── Controller.php     # Base controller
+│   ├── Middleware/            # Custom middleware
+│   │   ├── TrackPageViews.php
+│   │   ├── TrackUserActivity.php
+│   │   └── TrackContentViews.php
+│   ├── Requests/              # Form request validation
+│   └── Kernel.php             # HTTP kernel
 ├── Models/
-│   ├── Blog.php
-│   ├── User.php
-│   └── Analytics/             # Analytics models
-│       ├── PageView.php
-│       ├── DailyMetric.php
-│       ├── UserActivity.php
-│       └── ContentStat.php
+│   ├── Analytics/             # Analytics models
+│   │   ├── ContentStat.php
+│   │   ├── DailyMetric.php
+│   │   ├── PageView.php
+│   │   └── UserActivity.php
+│   ├── Blog.php               # Blog model
+│   └── User.php               # User model
+├── Providers/                 # Service providers
+│   ├── AppServiceProvider.php
+│   ├── AuthServiceProvider.php
+│   ├── BroadcastServiceProvider.php
+│   ├── EventServiceProvider.php
+│   └── RouteServiceProvider.php
 └── Services/
-    └── AnalyticsService.php   # Analytics service
+    └── AnalyticsService.php   # Analytics business logic
 
 resources/
 ├── views/
 │   ├── admin/                 # Admin interface views
-│   │   ├── blogs/             # Blog management
-│   │   ├── users/             # User management
-│   │   ├── permissions/       # Permission management
-│   │   ├── reports/           # Analytics reports
-│   │   └── settings/          # Settings interface
-│   └── auth/                  # Authentication views
-│       ├── login.blade.php
-│       ├── register.blade.php
-│       ├── forgot-password.blade.php
-│       └── reset-password.blade.php
+│   │   ├── blogs/             # Blog management views
+│   │   ├── permissions/       # Permission management views
+│   │   ├── reports/           # Analytics & reports views
+│   │   ├── settings/          # Settings interface views
+│   │   ├── users/             # User management views
+│   │   └── dashboard.blade.php # Main dashboard
+│   ├── auth/                  # Authentication views
+│   │   ├── login.blade.php
+│   │   ├── register.blade.php
+│   │   ├── forgot-password.blade.php
+│   │   └── reset-password.blade.php
+│   ├── components/            # Reusable components
+│   │   ├── layouts/           # Layout components
+│   │   └── sidebar.blade.php  # Navigation sidebar
+│   ├── public/                # Public pages
+│   └── partials/              # Partial views
+├── css/                       # Stylesheets
+├── js/                        # JavaScript files
 └── lang/                      # Translation files
-    ├── en.json
-    └── fr.json
+    ├── en.json                # English translations
+    └── fr.json                # French translations
 
 database/
-└── migrations/
-    ├── create_analytics_tables.php
-    └── ...other migrations
+├── migrations/
+│   ...
+├── seeders/
+│   ├── DatabaseSeeder.php
+│   ├── RolesAndPermissionsSeeder.php
+│   └── UserSeeder.php
+└── factories/
+    └── UserFactory.php
+
+routes/
+├── web.php                    # Web routes
+├── auth.php                   # Authentication routes
+├── api.php                    # API routes
+└── console.php                # Console routes
+
+config/
+├── app.php                    # Application configuration
+├── database.php               # Database configuration
+├── mail.php                   # Email configuration
+└── ...other config files
+```
+
+---
+
+## 📄 Pages & Routes Architecture
+
+### 🔐 **Authentication Pages**
+```
+/login                         # User login
+/register                      # User registration  
+/forgot-password               # Password recovery request
+/reset-password/{token}        # Password reset with token
+/logout                        # User logout
+```
+
+### 🏠 **Public Pages**
+```
+/                             # Public homepage
+```
+
+### 🎛️ **Admin Panel** (`/admin/*`)
+```
+/admin/dashboard              # Main analytics dashboard
+/admin/users                  # User management
+├── /create                   # Create new user
+├── /{user}/edit             # Edit user
+└── /{user}                  # Delete user
+
+/admin/blogs                  # Blog management
+├── /create                   # Create new blog
+├── /{blog}/edit             # Edit blog
+└── /{blog}                  # Delete blog
+
+/admin/permissions            # Permission management
+├── /roles                    # Manage roles
+└── /users/{user}/roles      # Assign user roles
+
+/admin/reports                # Analytics & reports
+├── /traffic                  # Traffic analytics
+├── /users                    # User analytics  
+├── /content                  # Content analytics
+└── /export                   # Export reports
+
+/admin/settings               # Settings management
+├── /profile                  # Profile settings
+├── /password                 # Password change
+└── /appearance              # Theme settings
+```
+
+### 🔧 **API Routes** (`/api/*`)
+```
+/analytics-debug              # Debug analytics data (development)
+/test-analytics              # Test analytics tracking
+/test-user-activity          # Test user activity tracking
+/test-content/{id}           # Test content tracking
+/test-daily-metrics          # Test daily metrics
+```
+
+---
+
+## 📋 Component Architecture
+
+### 🧩 **Blade Components**
+```
+components/
+├── layouts/
+│   ├── app.blade.php         # Main application layout
+│   ├── auth.blade.php        # Authentication layout
+│   └── dashboard.blade.php   # Admin dashboard layout
+├── forms/
+│   ├── input.blade.php       # Form input component
+│   ├── select.blade.php      # Select dropdown component
+│   └── textarea.blade.php    # Textarea component
+├── ui/
+│   ├── button.blade.php      # Button component
+│   ├── modal.blade.php       # Modal component
+│   └── alert.blade.php       # Alert component
+├── sidebar.blade.php         # Navigation sidebar
+└── app-logo.blade.php        # Application logo
+```
+
+### 📊 **Analytics Components**
+```
+Middleware:
+├── TrackPageViews            # Tracks page visits and duration
+├── TrackUserActivity         # Tracks user actions (CRUD operations)
+└── TrackContentViews         # Tracks content-specific views
+
+Models:
+├── PageView                  # Page visit records
+├── DailyMetric              # Aggregated daily statistics
+├── UserActivity             # User action logs
+└── ContentStat              # Content engagement metrics
+
+Service:
+└── AnalyticsService         # Business logic for analytics processing
+```
+
+### 🛡️ **Permission Structure**
+```
+Roles:
+├── super-admin              # Full system access
+├── admin                    # Administrative access
+├── manager                  # Management access
+└── user                     # Basic user access
+
+Permissions (auto-generated):
+├── view {resource}          # Read access
+├── create {resource}        # Create access  
+├── edit {resource}          # Update access
+└── delete {resource}        # Delete access
+
+Protected Resources:
+├── users                    # User management
+├── blogs                    # Blog management
+├── permissions              # Permission management
+├── reports                  # Analytics access
+└── settings                 # System settings
 ```
 
 
