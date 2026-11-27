@@ -7,7 +7,7 @@
 	<!-- Hero Section -->
 	<section class="relative flex min-h-[520px] items-center overflow-hidden pl-20 md:h-[620px]">
 		<div class="absolute inset-0 z-0">
-			<img src="{{ asset("build/assets/images/telecom-worker-climbing-antenna-tower-with-harness.jpg") }}"
+			<img src="{{ asset("images/telecom-worker-climbing-antenna-tower-with-harness.webp") }}"
 				alt="Infrastructure IT et réseaux" class="h-full w-full object-cover" />
 			<div class="absolute inset-0 bg-slate-950/65"></div>
 		</div>
@@ -184,7 +184,7 @@
 			</div>
 
 			@php
-				$techDir = public_path("build/assets/images/tech");
+				$techDir = public_path("images/tech");
 				$techFiles = file_exists($techDir)
 				    ? array_values(
 				        array_filter(
@@ -198,7 +198,7 @@
 			@foreach ($techFiles as $techFile)
 				@php $techName = pathinfo($techFile, PATHINFO_FILENAME); @endphp
 				<div class="flex h-32 w-48 items-center justify-center rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md" title="{{ $techName }}" aria-label="{{ $techName }}">
-					<img src="{{ asset("build/assets/images/tech/{$techFile}") }}" alt="{{ $techName }}"
+					<img src="{{ asset("images/tech/{$techFile}") }}" alt="{{ $techName }}"
 						class="h-full w-full object-contain grayscale transition duration-300 hover:grayscale-0" />
 					</div>
 				@endforeach
@@ -233,7 +233,7 @@
 	</section>
 
 	<!-- Reconnaissances et prix -->
-	<section class="border-t border-slate-200 bg-slate-50 py-24">
+	<section id="awards" class="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-24">
 		<div class="mx-auto max-w-[1200px] px-6">
 			<div class="mx-auto mb-16 max-w-2xl text-center">
 				<h2 class="mb-4 text-3xl font-bold text-slate-900">Reconnaissances & Awards</h2>
@@ -243,11 +243,13 @@
 
 			<div class="flex flex-wrap items-center justify-center gap-8 md:gap-16">
 				@foreach ($awards ?? [] as $award)
-					<div
+					@php $tag = $award->link ? "a" : "div"; @endphp
+					<{{ $tag }} @if ($award->link) href="{{ $award->link }}" target="_blank" rel="noopener" @endif
+						title="{{ $award->name }}{{ $award->year ? " (" . $award->year . ")" : "" }}{{ $award->description ? " – " . $award->description : "" }}"
 						class="flex h-32 w-48 items-center justify-center rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md">
-						<img src="{{ $award }}" alt="Award"
+						<img src="{{ $award->image_url }}" alt="{{ $award->name }}" loading="lazy"
 							class="h-full w-full object-contain grayscale transition duration-300 hover:grayscale-0" />
-					</div>
+					</{{ $tag }}>
 				@endforeach
 			</div>
 		</div>

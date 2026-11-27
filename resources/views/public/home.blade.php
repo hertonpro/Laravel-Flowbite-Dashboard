@@ -107,29 +107,9 @@
 
 	<livewire:solutions />
 
-	<section class="py-5">
-		<div class="mx-auto max-w-[1440px] px-6">
-			<div class="mb-12 text-center">
-				<h2 class="mb-8 text-[32px] font-bold">
-					Ils nous font confiance
-				</h2>
-			</div>
-
-			<div class="grid grid-cols-3 items-center gap-x-8 gap-y-12 opacity-70 md:grid-cols-5 lg:grid-cols-8">
-
-				@foreach ($logos as $logo)
-					<div class="flex justify-center">
-						<img src="{{ $logo }}" alt="Partner Logo" class="max-h-16 object-contain" />
-					</div>
-				@endforeach
-
-			</div>
-		</div>
-	</section>
-
 	<section class="relative flex min-h-[520px] items-center overflow-hidden md:h-[600px]">
 		<div class="absolute inset-0 z-0">
-			<img src="{{ asset("build/assets/images/telecom-worker-climbing-antenna-tower-with-harness.jpg") }}"
+			<img src="{{ asset("images/telecom-worker-climbing-antenna-tower-with-harness.webp") }}"
 				alt="Stadium Background" class="h-full w-full object-cover" referrerpolicy="no-referrer" />
 			<div class="absolute inset-0 bg-black/60"></div>
 		</div>
@@ -152,13 +132,13 @@
 					</div>
 				</div>
 
-				<button
+				<a href="{{ route('realizations') }}"
 					class="bg-brand-orange hover:text-brand-black flex items-center gap-3 rounded-[4px] px-6 py-3 text-[14px] font-bold transition-all hover:bg-white">
 					<div
 						class="ml-1 h-0 w-0 border-b-[6px] border-l-[10px] border-t-[6px] border-b-transparent border-l-white border-t-transparent">
 					</div>
 					Voir nos réalisations
-				</button>
+				</a>
 			</div>
 		</div>
 	</section>

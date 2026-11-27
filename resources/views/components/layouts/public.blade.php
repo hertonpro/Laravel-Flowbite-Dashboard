@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace("_", "-", app()->getLocale()) }}" x-data="darkMode" :class="{ 'dark': darkMode }">
-<link rel="icon" type="image/x-icon" href="{{ asset("build/assets/images/logo/favicon.ico") }}" />
 
 <head>
 	<meta charset="UTF-8" />
@@ -34,9 +33,6 @@
 	<meta name="twitter:image" content="{{ $metaImage }}" />
 
 	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-	<script src="https://cdn.tailwindcss.com"></script>
-	<link rel="stylesheet" href="./style.css" />
-
 	@vite(["resources/css/style.css", "resources/js/script.js"])
 	@livewireStyles
 </head>
@@ -133,11 +129,21 @@
 							"text-brand-orange font-semibold" => request()->routeIs("about"),
 							"hover:text-brand-black" => !request()->routeIs("about"),
 						])>À Propos</a>
+						<a href="{{ route("solutions.index") }}" @class([
+							"transition-colors",
+							"text-brand-orange font-semibold" => request()->routeIs("solutions.*"),
+							"hover:text-brand-black" => !request()->routeIs("solutions.*"),
+						])>Nos solutions</a>
 						<a href="{{ route("community") }}" @class([
 							"transition-colors",
 							"text-brand-orange font-semibold" => request()->routeIs("community"),
 							"hover:text-brand-black" => !request()->routeIs("community"),
 						])>Communauté</a>
+						<a href="{{ route("blog.index") }}" @class([
+							"transition-colors",
+							"text-brand-orange font-semibold" => request()->routeIs("blog.*"),
+							"hover:text-brand-black" => !request()->routeIs("blog.*"),
+						])>Blog</a>
 						<a href="{{ route("contact") }}"
 							class="bg-brand-orange hover:bg-brand-black rounded-[4px] px-4 py-1.5 text-[12px] font-bold text-white transition-colors">
 							Contact
@@ -200,6 +206,26 @@
 							"text-brand-orange font-semibold" => request()->routeIs("about"),
 							"text-gray-600 hover:text-brand-black" => !request()->routeIs("about"),
 						])>À Propos</a>
+						<a href="{{ route("solutions.index") }}" @class([
+							"block text-sm font-medium",
+							"text-brand-orange font-semibold" => request()->routeIs("solutions.*"),
+							"text-gray-600 hover:text-brand-black" => !request()->routeIs("solutions.*"),
+						])>Nos solutions</a>
+						<a href="{{ route("realizations") }}" @class([
+							"block text-sm font-medium",
+							"text-brand-orange font-semibold" => request()->routeIs("realizations*"),
+							"text-gray-600 hover:text-brand-black" => !request()->routeIs("realizations*"),
+						])>Réalisations</a>
+						<a href="{{ route("community") }}" @class([
+							"block text-sm font-medium",
+							"text-brand-orange font-semibold" => request()->routeIs("community"),
+							"text-gray-600 hover:text-brand-black" => !request()->routeIs("community"),
+						])>Communauté</a>
+						<a href="{{ route("blog.index") }}" @class([
+							"block text-sm font-medium",
+							"text-brand-orange font-semibold" => request()->routeIs("blog.*"),
+							"text-gray-600 hover:text-brand-black" => !request()->routeIs("blog.*"),
+						])>Blog</a>
 						<a href="#" class="hover:text-brand-black block text-sm font-medium text-gray-600">Support</a>
 						<a href="{{ route("contact") }}"
 							class="bg-brand-orange hover:bg-brand-black mt-3 block w-full rounded-[4px] px-4 py-2 text-left text-[12px] font-bold text-white transition-colors">
@@ -214,6 +240,8 @@
 		</main>
 
 	</div>
+	<x-clients-logos />
+
 	<section class="bg-brand-black relative overflow-hidden py-32 text-white">
 		<div class="bg-brand-orange/5 absolute right-0 top-0 h-full w-1/2 translate-x-1/4 -skew-x-12"></div>
 		<div class="relative z-10 mx-auto max-w-[1440px] px-6">
@@ -252,9 +280,12 @@
 						Entreprise
 					</h4>
 					<ul class="space-y-3 text-[13px] text-gray-600">
-						<li><a href="#" class="hover:text-brand-orange">Blog</a></li>
+						<li><a href="{{ route("blog.index") }}" class="hover:text-brand-orange">Blog</a></li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Études de Cas</a>
+							<a href="{{ route("realizations") }}" class="hover:text-brand-orange">Études de Cas</a>
+						</li>
+						<li>
+							<a href="{{ route("solutions.index") }}" class="hover:text-brand-orange">Nos solutions</a>
 						</li>
 						<li>
 							<a href="#" class="hover:text-brand-orange">Carrières</a>
@@ -263,7 +294,7 @@
 							<a href="#" class="hover:text-brand-orange">Centre de Confiance</a>
 						</li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Contactez-nous</a>
+							<a href="{{ route("contact") }}" class="hover:text-brand-orange">Contactez-nous</a>
 						</li>
 					</ul>
 				</div>

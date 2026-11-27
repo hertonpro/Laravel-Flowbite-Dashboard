@@ -120,7 +120,7 @@
 					<div>
 						<label
 							class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">{{ __("Current Featured Image") }}</label>
-						<img src="{{ asset("storage/" . $blog->featured_image) }}" alt="{{ $blog->title }}"
+						<img src="{{ $blog->featured_image_url }}" alt="{{ $blog->title }}"
 							class="h-32 w-32 rounded-lg object-cover">
 					</div>
 				@endif

@@ -5,7 +5,7 @@
 	{{-- ===== HERO ===== --}}
 	<section class="relative overflow-hidden bg-slate-950 py-24 text-white md:py-36">
 		<div class="absolute inset-0">
-			<img src="/build/assets/images/cam.jpg" alt="" aria-hidden="true"
+			<img src="/images/cam.webp" alt="" aria-hidden="true"
 				class="h-full w-full object-cover opacity-30">
 			<div
 				class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,107,0,.22),transparent_42%),radial-gradient(circle_at_80%_10%,rgba(14,165,233,.18),transparent_38%)]">
@@ -145,7 +145,7 @@
 			<div class="flex flex-col items-center gap-12 lg:flex-row-reverse">
 				<div class="w-full lg:w-1/2">
 					<img
-						src="/build/assets/images/businessman-fingerprint-digital-scanner.jpg"
+						src="/images/businessman-fingerprint-digital-scanner.webp"
 						alt="Capteurs IoT et LoRaWAN" class="h-[360px] w-full rounded-3xl object-cover shadow-2xl">
 				</div>
 				<div class="w-full lg:w-1/2">
@@ -317,7 +317,7 @@
 		<div class="mx-auto max-w-[1200px] px-6">
 			<div class="flex flex-col items-center gap-12 lg:flex-row">
 				<div class="w-full overflow-hidden rounded-3xl shadow-2xl lg:w-1/2">
-					<img src="/build/assets/images/happy-young-african-male-technician-repairing-air-conditioner (Moyen).jpg"
+					<img src="/images/happy-young-african-male-technician-repairing-air-conditioner (Moyen).webp"
 						alt="Technicien installant une caméra de sécurité" class="h-[420px] w-full object-cover">
 				</div>
 				<div class="w-full lg:w-1/2">

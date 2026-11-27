@@ -69,6 +69,54 @@
 							</a>
 						</li>
 					@endcan
+					@can("view solutions")
+						<li>
+							<a href="{{ route("admin.solutions.index") }}"
+								class="{{ request()->routeIs("admin.solutions.*") ? "bg-gray-100 dark:bg-gray-700" : "" }} group flex items-center rounded-lg p-2 text-base text-gray-900 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+								<svg
+									class="{{ request()->routeIs("admin.solutions.*") ? "text-blue-600 dark:text-blue-500" : "" }} h-6 w-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
+									fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<path
+										d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7zm2 2v3h3v-3h-3zM6 6v3h3V6H6zm9 0v3h3V6h-3zM6 15v3h3v-3H6z" />
+								</svg>
+								<span
+									class="{{ request()->routeIs("admin.solutions.*") ? "text-blue-600 dark:text-blue-500" : "" }} ml-3 group-hover:text-gray-900 dark:group-hover:text-white"
+									sidebar-toggle-item>Solutions</span>
+							</a>
+						</li>
+					@endcan
+					@can("view realizations")
+						<li>
+							<a href="{{ route("admin.realizations.index") }}"
+								class="{{ request()->routeIs("admin.realizations.*") ? "bg-gray-100 dark:bg-gray-700" : "" }} group flex items-center rounded-lg p-2 text-base text-gray-900 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+								<svg
+									class="{{ request()->routeIs("admin.realizations.*") ? "text-blue-600 dark:text-blue-500" : "" }} h-6 w-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
+									fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+									<path
+										d="M10 3h4a2 2 0 012 2v1h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h3V5a2 2 0 012-2zm0 3h4V5h-4v1zm-5 2v3h14V8H5zm0 5v5h14v-5h-6v1h-2v-1H5z" />
+								</svg>
+								<span
+									class="{{ request()->routeIs("admin.realizations.*") ? "text-blue-600 dark:text-blue-500" : "" }} ml-3 group-hover:text-gray-900 dark:group-hover:text-white"
+									sidebar-toggle-item>Réalisations</span>
+							</a>
+						</li>
+					@endcan
+					@can("view awards")
+						<li>
+							<a href="{{ route("admin.awards.index") }}"
+								class="{{ request()->routeIs("admin.awards.*") ? "bg-gray-100 dark:bg-gray-700" : "" }} group flex items-center rounded-lg p-2 text-base text-gray-900 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+								<svg
+									class="{{ request()->routeIs("admin.awards.*") ? "text-blue-600 dark:text-blue-500" : "" }} h-6 w-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
+									fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+									<path
+										d="M7 2h10v2h4v3a5 5 0 01-4.9 5A5.01 5.01 0 0113 14.9V18h4v4H7v-4h4v-3.1A5.01 5.01 0 017.9 12 5 5 0 013 7V4h4V2zm10 4v3.83A3 3 0 0019 7V6h-2zM5 6v1a3 3 0 002 2.83V6H5zm4-2v5a3 3 0 006 0V4H9z" />
+								</svg>
+								<span
+									class="{{ request()->routeIs("admin.awards.*") ? "text-blue-600 dark:text-blue-500" : "" }} ml-3 group-hover:text-gray-900 dark:group-hover:text-white"
+									sidebar-toggle-item>Reconnaissances</span>
+							</a>
+						</li>
+					@endcan
 					<li>
 						<a href="{{ route("admin.contacts.index") }}"
 							class="{{ request()->routeIs("admin.contacts.*") ? "bg-gray-100 dark:bg-gray-700" : "" }} group flex items-center rounded-lg p-2 text-base text-gray-900 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">

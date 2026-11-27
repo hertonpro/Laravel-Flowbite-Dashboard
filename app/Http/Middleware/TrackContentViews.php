@@ -50,6 +50,14 @@ class TrackContentViews
             }
         }
 
+        // Lectures des articles sur le site public (/blog/{slug})
+        if ($routeName === 'blog.show') {
+            $blogId = Blog::where('slug', $route->parameter('slug'))->value('id');
+            if ($blogId) {
+                $this->incrementContentStats(Blog::class, $blogId, $request);
+            }
+        }
+
         // Ajouter d'autres types de contenu ici si nécessaire
     }
 

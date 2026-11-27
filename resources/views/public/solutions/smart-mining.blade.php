@@ -3,7 +3,7 @@
 	{{-- ===== HERO ===== --}}
 	<section class="relative overflow-hidden bg-slate-950 py-24 text-white md:py-36">
 		<div class="absolute inset-0">
-			<img src="/build/assets/images/large-truck-carrying-sand-platinum-mining-site-africa (Moyen).jpg" alt=""
+			<img src="/images/large-truck-carrying-sand-platinum-mining-site-africa (Moyen).webp" alt=""
 				aria-hidden="true" class="h-full w-full object-cover opacity-80">
 			<div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-transparent"></div>
 		</div>
@@ -45,7 +45,7 @@
 				{{-- Défi 1 --}}
 				<div class="sm-challenge-card">
 					<div class="sm-challenge-img">
-						<img src="/build/assets/images/african-american-young-man-working-mining-construction-is-using-tablet (Moyen).jpg"
+						<img src="/images/african-american-young-man-working-mining-construction-is-using-tablet (Moyen).webp"
 							alt="Agent de terrain sur site minier" class="h-full w-full object-cover">
 					</div>
 					<div class="sm-challenge-body">
@@ -71,7 +71,7 @@
 				{{-- Défi 2 --}}
 				<div class="sm-challenge-card">
 					<div class="sm-challenge-img">
-						<img src="/build/assets/images/black-engineers-supervising-industrial-automation-system (Moyen).jpg"
+						<img src="/images/black-engineers-supervising-industrial-automation-system (Moyen).webp"
 							alt="Ingénieurs supervisant des équipements industriels" class="h-full w-full object-cover">
 					</div>
 					<div class="sm-challenge-body">
@@ -99,7 +99,7 @@
 				<div class="sm-challenge-card">
 					<div class="sm-challenge-img">
 						<img
-							src="/build/assets/images/female-technician-oversees-robotic-arms-automated-systems-ensuring-operational-efficiency (Moyen).jpg"
+							src="/images/female-technician-oversees-robotic-arms-automated-systems-ensuring-operational-efficiency (Moyen).webp"
 							alt="Technicienne supervisant un système automatisé" class="h-full w-full object-cover">
 					</div>
 					<div class="sm-challenge-body">

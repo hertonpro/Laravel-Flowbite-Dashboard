@@ -5,7 +5,7 @@
 	<section class="relative overflow-hidden bg-slate-950 py-24 text-white md:py-32">
 		<div class="absolute inset-0">
 			<div
-				class="bg-[url('/build/assets/images/cloudd.jpg')] absolute inset-0 bg-cover bg-center opacity-70">
+				class="bg-[url('/images/cloudd.webp')] absolute inset-0 bg-cover bg-center opacity-70">
 			</div>
 			<div class="absolute inset-0 bg-slate-950/70"></div>
 			<div class="absolute inset-0 opacity-30">
@@ -56,7 +56,7 @@
 		<div class="mx-auto max-w-[1200px] px-6">
 			<div class="flex flex-col items-center gap-12 lg:flex-row">
 				<div class="cloud-img-wrap w-full lg:w-1/2">
-					<img src="/build/assets/images/network-servers-set (Moyen).png" alt="Micro-Datacenters"
+					<img src="/images/network-servers-set (Moyen).webp" alt="Micro-Datacenters"
 						class="h-[420px] w-full rounded-3xl object-cover shadow-2xl">
 				</div>
 				<div class="w-full lg:w-1/2">
@@ -84,7 +84,7 @@
 		<div class="mx-auto max-w-[1200px] px-6">
 			<div class="flex flex-col items-center gap-12 lg:flex-row-reverse">
 				<div class="cloud-img-wrap w-full lg:w-1/2">
-					<img src="/build/assets/images/3d-cloud-computing-infrastructure.png"
+					<img src="/images/3d-cloud-computing-infrastructure.webp"
 						alt="Migration Cloud et Réseau" class="w-full rounded-3xl object-cover shadow-xl">
 				</div>
 				<div class="w-full lg:w-1/2">

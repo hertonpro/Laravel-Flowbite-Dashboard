@@ -1,11 +1,11 @@
 <x-layouts.public metaTitle="Solutions Réseaux – LAN, WAN, WiFi & Fibre – Herton.pro"
 	metaDesc="Conception et déploiement de réseaux d'entreprise performants : LAN/WAN, WiFi, VLAN, VPN et interconnexion multi-sites par Herton.pro."
-	metaImage="{{ asset('build/assets/images/infrar.jpg') }}">
+	metaImage="{{ asset('images/infrar.webp') }}">
 
 	<!-- Hero Section -->
 	<section class="relative flex min-h-[520px] items-center overflow-hidden pl-20 md:h-[620px]">
 		<div class="absolute inset-0 z-0">
-			<img src="{{ asset("build/assets/images/telecom-worker-climbing-antenna-tower-with-harness.jpg") }}"
+			<img src="{{ asset("images/telecom-worker-climbing-antenna-tower-with-harness.webp") }}"
 				alt="Réseaux et télécom" class="h-full w-full object-cover" />
 			<div class="absolute inset-0 bg-slate-950/65"></div>
 		</div>
@@ -138,7 +138,7 @@
 			</div>
 
 			@php
-				$techDir = public_path("build/assets/images/tech");
+				$techDir = public_path("images/tech");
 				$techFiles = file_exists($techDir)
 				    ? array_values(
 				        array_filter(
@@ -152,8 +152,8 @@
 				@foreach ($techFiles as $techFile)
 					@php $techName = pathinfo($techFile, PATHINFO_FILENAME); @endphp
 					<div class="tech-orb" title="{{ $techName }}" aria-label="{{ $techName }}">
-						<img src="{{ asset("build/assets/images/tech/{$techFile}") }}" alt="{{ $techName }}"
-							class="h-10 w-10 object-contain">
+						<img src="{{ asset("images/tech/{$techFile}") }}" alt="{{ $techName }}"
+							class="h-full w-full object-contain" loading="lazy">
 					</div>
 				@endforeach
 			</div>
@@ -226,6 +226,7 @@
 			justify-content: center;
 			height: 86px;
 			width: 100%;
+			padding: 12px 14px;
 			border-radius: 16px;
 			border: 1px solid #e2e8f0;
 			background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);

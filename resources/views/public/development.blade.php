@@ -5,7 +5,7 @@
 	{{-- ===== HERO SOMBRE ===== --}}
 	<section class="relative overflow-hidden bg-slate-950 py-24 text-white md:py-32">
 		<div class="absolute inset-0">
-			<div class="absolute inset-0 bg-[url('/build/assets/images/clavier.jpg')] bg-cover bg-center opacity-70"></div>
+			<div class="absolute inset-0 bg-[url('/images/clavier.webp')] bg-cover bg-center opacity-70"></div>
 			<div class="absolute inset-0 bg-slate-950/70"></div>
 			<div class="absolute inset-0 opacity-30">
 				<div class="bg-brand-orange absolute -left-24 top-16 h-72 w-72 rounded-full blur-3xl"></div>
@@ -88,7 +88,7 @@
 			<div class="flex flex-col items-center gap-12 lg:flex-row">
 				<div class="dev-img-wrap w-full lg:w-1/2">
 					<img
-						src="/build/assets/images/cheerful-data-center-experts.jpg"
+						src="/images/cheerful-data-center-experts.webp"
 						alt="Équipe de développement collaborant sur un projet"
 						class="h-[420px] w-full rounded-3xl object-cover shadow-2xl">
 				</div>
@@ -166,7 +166,7 @@
 		<div class="mx-auto max-w-[1200px] px-6">
 			<div class="flex flex-col items-center gap-12 lg:flex-row-reverse">
 				<div class="w-full lg:w-1/2">
-					<img src="/build/assets/images/cloud-computing-server-digital-data-storage-network-infrastructure%20(Moyen).png"
+					<img src="/images/cloud-computing-server-digital-data-storage-network-infrastructure%20(Moyen).webp"
 						alt="Infrastructure cloud et serveurs" class="h-[380px] w-full rounded-3xl object-cover shadow-xl">
 				</div>
 				<div class="w-full lg:w-1/2">
@@ -206,7 +206,7 @@
 		<div class="mx-auto max-w-[1200px] px-6">
 			<div class="flex flex-col items-center gap-12 lg:flex-row">
 				<div class="dev-img-wrap w-full lg:w-1/2">
-					<img src="/build/assets/images/finance-interface.png" alt="Supervision de systèmes automatisés"
+					<img src="/images/finance-interface.webp" alt="Supervision de systèmes automatisés"
 						class="h-[420px] w-full rounded-3xl object-cover shadow-2xl">
 				</div>
 				<div class="w-full lg:w-1/2">

@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\AwardController;
 use App\Http\Controllers\Admin\BlogController;
+use App\Http\Controllers\Admin\RealizationController;
 use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SolutionController as AdminSolutionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\WebController;
@@ -33,11 +36,15 @@ Route::get('/development', [WebController::class, 'development'])->name('develop
 Route::get('/a-propos', [WebController::class, 'about'])->name('about')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
 Route::get('/communaute', [WebController::class, 'community'])->name('community')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
 Route::get('/contact', [WebController::class, 'contact'])->name('contact');
+Route::get('/realizations', [WebController::class, 'realizations'])->name('realizations')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/realizations/{slug}', [WebController::class, 'showRealization'])->name('realizations.show')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/blog', [WebController::class, 'blog'])->name('blog.index')->middleware(\App\Http\Middleware\TrackPageViews::class);
+Route::get('/blog/{slug}', [WebController::class, 'showBlog'])->name('blog.show')->middleware(\App\Http\Middleware\TrackPageViews::class);
 
 // Solutions
+Route::get('/nos-solutions', [WebController::class, 'solutions'])->name('solutions.index')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
 Route::get('/solutions/smart-mining', [SolutionController::class, 'smartMining'])->name('solutions.smart-mining')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
 
-Route::post('/upload-image', [BlogController::class, 'uploadImage'])->name('upload-image');
 // Route de test pour analytics
 Route::get('/test-analytics', function () {
     return view('public.home');
@@ -205,6 +212,51 @@ Route::prefix('admin')
                 Route::middleware(['permission:delete blogs'])->group(function () {
                     Route::delete('/{blog}', [BlogController::class, 'destroy'])->name('destroy');
                 });
+            });
+
+        Route::prefix('solutions')
+            ->name('solutions.')
+            ->middleware(['permission:view solutions'])
+            ->group(function () {
+                Route::get('/', [AdminSolutionController::class, 'index'])->name('index');
+
+                Route::middleware(['permission:create solutions'])->group(function () {
+                    Route::get('/create', [AdminSolutionController::class, 'create'])->name('create');
+                    Route::post('/', [AdminSolutionController::class, 'store'])->name('store');
+                });
+
+                Route::middleware(['permission:edit solutions'])->group(function () {
+                    Route::get('/{solution}/edit', [AdminSolutionController::class, 'edit'])->name('edit');
+                    Route::put('/{solution}', [AdminSolutionController::class, 'update'])->name('update');
+                });
+
+                Route::middleware(['permission:delete solutions'])->group(function () {
+                    Route::delete('/{solution}', [AdminSolutionController::class, 'destroy'])->name('destroy');
+                });
+            });
+
+        Route::prefix('realizations')
+            ->name('realizations.')
+            ->middleware(['permission:view realizations'])
+            ->group(function () {
+                Route::get('/', [RealizationController::class, 'index'])->name('index');
+                Route::get('/create', [RealizationController::class, 'create'])->name('create')->middleware('permission:create realizations');
+                Route::post('/', [RealizationController::class, 'store'])->name('store')->middleware('permission:create realizations');
+                Route::get('/{realization}/edit', [RealizationController::class, 'edit'])->name('edit')->middleware('permission:edit realizations');
+                Route::put('/{realization}', [RealizationController::class, 'update'])->name('update')->middleware('permission:edit realizations');
+                Route::delete('/{realization}', [RealizationController::class, 'destroy'])->name('destroy')->middleware('permission:delete realizations');
+            });
+
+        Route::prefix('awards')
+            ->name('awards.')
+            ->middleware(['permission:view awards'])
+            ->group(function () {
+                Route::get('/', [AwardController::class, 'index'])->name('index');
+                Route::get('/create', [AwardController::class, 'create'])->name('create')->middleware('permission:create awards');
+                Route::post('/', [AwardController::class, 'store'])->name('store')->middleware('permission:create awards');
+                Route::get('/{award}/edit', [AwardController::class, 'edit'])->name('edit')->middleware('permission:edit awards');
+                Route::put('/{award}', [AwardController::class, 'update'])->name('update')->middleware('permission:edit awards');
+                Route::delete('/{award}', [AwardController::class, 'destroy'])->name('destroy')->middleware('permission:delete awards');
             });
 
         Route::prefix('contacts')

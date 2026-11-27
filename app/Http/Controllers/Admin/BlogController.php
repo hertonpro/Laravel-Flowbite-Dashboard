@@ -50,7 +50,7 @@ class BlogController extends Controller
 
         // Handle featured image upload
         if ($request->hasFile('featured_image')) {
-            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
+            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'uploads');
         }
 
         Blog::create($data);
@@ -101,9 +101,9 @@ class BlogController extends Controller
         if ($request->hasFile('featured_image')) {
             // Delete old image if exists
             if ($blog->featured_image) {
-                Storage::disk('public')->delete($blog->featured_image);
+                Storage::disk('uploads')->delete($blog->featured_image);
             }
-            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
+            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'uploads');
         }
 
         $blog->update($data);
@@ -120,7 +120,7 @@ class BlogController extends Controller
     {
         // Delete featured image if exists
         if ($blog->featured_image) {
-            Storage::disk('public')->delete($blog->featured_image);
+            Storage::disk('uploads')->delete($blog->featured_image);
         }
 
         $blog->delete();
@@ -141,8 +141,8 @@ class BlogController extends Controller
 
         try {
             $image = $request->file('image');
-            $path = $image->store('blog-content-images', 'public');
-            $url = asset('storage/' . $path);
+            $path = $image->store('blog-content-images', 'uploads');
+            $url = asset('uploads/' . $path);
 
             return response()->json([
                 'success' => true,

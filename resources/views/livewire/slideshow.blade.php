@@ -26,7 +26,7 @@ class="mb-16"
     <!-- Images décoratives -->
     <template x-for="(slide, index) in slides" :key="'img-'+index">
         <img
-            :src="'{{ asset('build/assets/images/') }}/' + slide.image"
+            :src="'{{ asset('images/') }}/' + slide.image"
             alt=""
             class="fixed absolute -left-20 right-80 top-0 z-20 hidden w-[40%] md:block object-cover transition-opacity duration-700"
             :class="current===index?'opacity-100':'opacity-0 pointer-events-none'"
@@ -44,12 +44,13 @@ class="mb-16"
         <div class="overflow-hidden rounded-[24px] border border-gray-100 bg-white p-2 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)]">
             <div class="aspect-[16/10] overflow-hidden rounded-[18px] bg-gray-50 relative">
                 <template x-for="(slide, index) in slides" :key="'vid-'+index">
+                    {{-- Seule la vidéo de la slide active est téléchargée et lue (avant : les 6 vidéos, ~21 Mo, au chargement) --}}
                     <video
-                        autoplay muted loop playsinline
-                        :src="'{{ asset('build/assets/videos/') }}/' + slide.video"
+                        muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+                        :src="'{{ asset('videos/') }}/' + slide.video"
+                        x-effect="if (current === index) { $el.preload = 'auto'; $el.play().catch(() => {}); } else { $el.pause(); }"
                         class="absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-700"
                         :class="current===index?'opacity-100 z-10':'opacity-0 z-0 pointer-events-none'"
-                        preload="auto"
                     ></video>
                 </template>
                 <!-- Message fallback si vidéo non disponible -->

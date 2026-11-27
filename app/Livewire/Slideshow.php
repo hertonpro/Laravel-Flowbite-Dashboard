@@ -11,7 +11,7 @@ class Slideshow extends Component
             'title' => 'Sans-fils et télécom',
             'description' => 'Connectivité fiable pour tous vos besoins métier.',
             'video' => 'Conception-Reseau.webm',
-            'image' => 'telecommunjcation-tower.png',
+            'image' => 'telecommunication-tower.webp',
         ],
         [
             'title' => 'Surveillance et accés',

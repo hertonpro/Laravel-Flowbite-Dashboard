@@ -1,13 +1,13 @@
 <x-layouts.public
 	metaTitle="Infrastructures IT robustes et scalables – Herton.pro"
 	metaDesc="Déploiement de serveurs, câblage réseau, virtualisation et haute disponibilité. Herton.pro construit des fondations IT solides pour votre organisation."
-	metaImage="{{ asset('build/assets/images/infrar.jpg') }}"
+	metaImage="{{ asset('images/infrar.webp') }}"
 >
 
 	<!-- Hero Section (CONSERVÉE) -->
 	<section class="relative flex min-h-[520px] items-center overflow-hidden md:h-[600px]">
 		<div class="absolute inset-0 z-0">
-			<img src="{{ asset("build/assets/images/infrar.jpg") }}"
+			<img src="{{ asset("images/infrar.webp") }}"
 				alt="Infrastructure Background" class="h-full w-full object-cover" referrerpolicy="no-referrer" />
 			<div class="absolute inset-0 bg-black/60"></div>
 		</div>
@@ -20,13 +20,13 @@
 					<div class="h-8 w-px bg-white/20"></div>
 					<div class="text-sm font-bold uppercase tracking-widest opacity-50">Solutions IT</div>
 				</div>
-				<button
+				<a href="{{ route('realizations') }}"
 					class="bg-brand-orange hover:text-brand-black flex items-center gap-3 rounded-[4px] px-6 py-3 text-[14px] font-bold transition-all hover:bg-white">
 					<div
 						class="ml-1 h-0 w-0 border-b-[6px] border-l-[10px] border-t-[6px] border-b-transparent border-l-white border-t-transparent">
 					</div>
 					Voir nos réalisations
-				</button>
+				</a>
 			</div>
 		</div>
 	</section>
@@ -382,7 +382,7 @@
 			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
 				<article
 					class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
-					<img src="{{ asset('build/assets/images/network-servers-set (Moyen).png') }}" alt="Serveurs en baie"
+					<img src="{{ asset('images/network-servers-set (Moyen).webp') }}" alt="Serveurs en baie"
 						class="h-56 w-full object-cover transition duration-700 group-hover:scale-110" referrerpolicy="no-referrer" />
 					<div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div>
 					<div class="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
@@ -393,7 +393,7 @@
 
 				<article
 					class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
-					<img src="{{ asset('build/assets/images/routers.png') }}" alt="Routeurs réseau entreprise"
+					<img src="{{ asset('images/routers.webp') }}" alt="Routeurs réseau entreprise"
 						class="h-56 w-full object-cover transition duration-700 group-hover:scale-110" referrerpolicy="no-referrer" />
 					<div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div>
 					<div class="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
@@ -404,7 +404,7 @@
 
 				<article
 					class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
-					<img src="{{ asset('build/assets/images/switch.png') }}" alt="Commutateurs switch en armoire"
+					<img src="{{ asset('images/switch.webp') }}" alt="Commutateurs switch en armoire"
 						class="h-56 w-full object-cover transition duration-700 group-hover:scale-110" referrerpolicy="no-referrer" />
 					<div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div>
 					<div class="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
@@ -415,7 +415,7 @@
 
 				<article
 					class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
-					<img src="{{ asset('build/assets/images/hero.jpg') }}" alt="Antennes de communication"
+					<img src="{{ asset('images/hero.jpg') }}" alt="Antennes de communication"
 						class="h-56 w-full object-cover transition duration-700 group-hover:scale-110" referrerpolicy="no-referrer" />
 					<div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div>
 					<div class="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">

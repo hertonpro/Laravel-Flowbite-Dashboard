@@ -2,25 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\File;
+use App\Models\Award;
+use App\Models\Blog;
+use App\Models\Realization;
+use App\Models\Solution;
 
 class WebController extends Controller
 {
     public function home()
     {
-        $path = public_path('build/assets/images/parteners');
-
-        $logos = [];
-
-        if (File::exists($path)) {
-            $files = File::files($path);
-
-            foreach ($files as $file) {
-                $logos[] = asset('build/assets/images/parteners/' . $file->getFilename());
-            }
-        }
-
-        return view('public.home', compact('logos'));
+        return view('public.home');
     }
 
     public function infra()
@@ -55,19 +46,16 @@ class WebController extends Controller
 
     public function about()
     {
-        $path = public_path('build/assets/images/awards');
-
-        $awards = [];
-
-        if (File::exists($path)) {
-            $files = File::files($path);
-
-            foreach ($files as $file) {
-                $awards[] = asset('build/assets/images/awards/' . $file->getFilename());
-            }
-        }
+        $awards = Award::active()->ordered()->get();
 
         return view('public.about', compact('awards'));
+    }
+
+    public function solutions()
+    {
+        $solutions = Solution::active()->ordered()->get();
+
+        return view('public.solutions', compact('solutions'));
     }
 
     public function community()
@@ -78,5 +66,41 @@ class WebController extends Controller
     public function contact()
     {
         return view('public.contact');
+    }
+
+    public function realizations()
+    {
+        $realizations = Realization::active()->ordered()->get();
+
+        return view('public.realizations', compact('realizations'));
+    }
+
+    public function showRealization(string $slug)
+    {
+        $realization = Realization::active()->where('slug', $slug)->firstOrFail();
+
+        $others = Realization::active()->ordered()->whereKeyNot($realization->id)->limit(3)->get();
+
+        return view('public.realization-detail', compact('realization', 'others'));
+    }
+
+    public function blog()
+    {
+        $posts = Blog::published()->with('user')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->paginate(9);
+
+        return view('public.blog.index', compact('posts'));
+    }
+
+    public function showBlog(string $slug)
+    {
+        $post = Blog::published()->with('user')->where('slug', $slug)->firstOrFail();
+
+        $recent = Blog::published()->whereKeyNot($post->id)
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->limit(3)->get();
+
+        return view('public.blog.show', compact('post', 'recent'));
     }
 }

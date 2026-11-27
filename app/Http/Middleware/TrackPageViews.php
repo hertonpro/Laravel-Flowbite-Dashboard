@@ -78,8 +78,16 @@ class TrackPageViews
      */
     private function shouldSkip(Request $request): bool
     {
+        // Robots d'indexation et outils d'audit : ce ne sont pas des visiteurs
+        if (preg_match('/bot|crawl|spider|slurp|lighthouse|pagespeed|headless|curl|wget|python|monitor/i', (string) $request->userAgent())) {
+            return true;
+        }
+
         $skipPaths = [
-            'admin/analytics',
+            'admin',      // l'équipe qui travaille dans l'admin ne compte pas comme visiteur
+            'livewire',
+            'login',
+            'logout',
             'analytics-debug',
             'api/',
             '_debugbar',

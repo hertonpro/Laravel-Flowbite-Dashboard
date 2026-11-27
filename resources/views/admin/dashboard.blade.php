@@ -1,276 +1,199 @@
 <x-layouts.dashboard>
-	<div class="px-4 pt-6">
-		<!-- Statistiques -->
-		<div class="mt-4 grid w-full grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
-			<!-- Widget Statistiques -->
-			<div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
-				<div class="mb-4 flex items-center justify-between">
-					<h3 class="text-lg font-semibold text-gray-900 dark:text-white">Statistiques</h3>
-					<div class="flex-shrink-0">
-						<a href="#"
-							class="text-primary-700 dark:text-primary-500 rounded-lg p-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">
-							Voir tout
+	@php
+		$k = $m["kpis"];
+		$periodLabel = $m["days"] . " derniers jours";
+		$prevLabel = "vs " . $m["days"] . " j précédents";
+	@endphp
+
+	{{-- Couleurs des graphiques (palette validée : contrôles daltonisme et contraste, clair et sombre) --}}
+	<style>
+		.viz-root {
+			--surface-1: #ffffff;
+			--text-primary: #191919;
+			--text-secondary: #666666;
+			--grid: #e7e7e7;
+			--baseline: #c2c2c2;
+			--border: rgba(11, 11, 11, .10);
+			--series-1: #257de0;
+			--series-2: #f47230;
+			--good: #006c10;
+			--bad: #c62828;
+		}
+
+		.dark .viz-root {
+			--surface-1: #1f2937;
+			--text-primary: #efefef;
+			--text-secondary: #9ca3af;
+			--grid: #374151;
+			--baseline: #4b5563;
+			--border: rgba(255, 255, 255, .10);
+			--series-1: #338ced;
+			--series-2: #e76624;
+			--good: #53c556;
+			--bad: #eb6263;
+		}
+	</style>
+
+	<div class="px-4 pb-8 pt-6">
+		{{-- En-tête + filtre de période (une seule ligne au-dessus des graphiques) --}}
+		<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+			<div>
+				<h1 class="text-xl font-semibold text-gray-900 dark:text-white sm:text-2xl">Tableau de bord</h1>
+				<p class="text-sm text-gray-500 dark:text-gray-400">
+					Audience du site public ({{ $m["start"]->translatedFormat("d M") }} – {{ $m["end"]->translatedFormat("d M Y") }}),
+					hors admin et robots.
+				</p>
+			</div>
+			<nav class="inline-flex rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-800" aria-label="Période">
+				@foreach ($periods as $p)
+					<a href="{{ route("admin.dashboard", ["period" => $p]) }}" @class([
+						"rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+						"bg-gray-900 text-white dark:bg-white dark:text-gray-900" => $m["days"] === $p,
+						"text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700" => $m["days"] !== $p,
+					]) @if ($m["days"] === $p) aria-current="page" @endif>{{ $p }} jours</a>
+				@endforeach
+			</nav>
+		</div>
+
+		{{-- Indicateurs clés --}}
+		<div class="viz-root mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+			@php
+				$tiles = [
+				    ["label" => "Visiteurs uniques", "value" => $k["visitors"]["value"], "delta" => $k["visitors"]["delta"], "hint" => $periodLabel],
+				    ["label" => "Pages vues", "value" => $k["views"]["value"], "delta" => $k["views"]["delta"], "hint" => $periodLabel],
+				    ["label" => "Pages par visiteur", "value" => $k["pages_per_visitor"]["value"], "delta" => null, "hint" => "Intérêt pour le contenu", "decimals" => 1],
+				    ["label" => "Demandes de contact", "value" => $k["contacts"]["value"], "delta" => $k["contacts"]["delta"], "hint" => $periodLabel],
+				];
+			@endphp
+			@foreach ($tiles as $tile)
+				<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+					<p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $tile["label"] }}</p>
+					<p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+						{{ number_format($tile["value"], $tile["decimals"] ?? 0, ",", " ") }}
+					</p>
+					<p class="mt-2 flex items-center gap-1.5 text-sm">
+						@if (!is_null($tile["delta"]) && $tile["delta"] != 0)
+							@php $up = $tile["delta"] > 0; @endphp
+							<span class="inline-flex items-center gap-0.5 font-semibold" style="color: var({{ $up ? "--good" : "--bad" }})">
+								<svg class="h-3.5 w-3.5 {{ $up ? "" : "rotate-180" }}" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+									<path d="M6 2l4 5H7v3H5V7H2z" />
+								</svg>
+								{{ $up ? "+" : "" }}{{ number_format($tile["delta"], 1, ",", " ") }} %
+							</span>
+							<span class="text-gray-500 dark:text-gray-400">{{ $prevLabel }}</span>
+						@elseif (!is_null($tile["delta"]))
+							<span class="text-gray-500 dark:text-gray-400">Stable {{ $prevLabel }}</span>
+						@else
+							<span class="text-gray-500 dark:text-gray-400">{{ $tile["hint"] }}</span>
+						@endif
+					</p>
+					@if ($tile["label"] === "Demandes de contact" && $k["contacts"]["unread"] > 0)
+						<a href="{{ route("admin.contacts.index") }}"
+							class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-800 hover:bg-orange-100 dark:bg-orange-900/40 dark:text-orange-200">
+							<span class="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true"></span>
+							{{ $k["contacts"]["unread"] }} non lu(s) → répondre
 						</a>
-					</div>
+					@endif
 				</div>
-				<div class="grid grid-cols-2 gap-4 sm:grid-cols-2">
-					<div class="bg-primary-50 rounded-lg p-4 dark:bg-gray-700">
-						<div class="flex items-center">
-							<div
-								class="text-primary-600 bg-primary-100 dark:bg-primary-900 dark:text-primary-500 inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg">
-								<svg class="h-8 w-8" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-									<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-								</svg>
-							</div>
-							<div class="ml-4">
-								<h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">
-									{{ number_format($stats["page_views_today"] ?? 0) }}</h3>
-								<p class="text-sm font-normal text-gray-500 dark:text-gray-400">Vues aujourd'hui</p>
-							</div>
-						</div>
-					</div>
-					<div class="rounded-lg bg-orange-50 p-4 dark:bg-gray-700">
-						<div class="flex items-center">
-							<div
-								class="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-orange-100 text-orange-600 dark:bg-orange-900 dark:text-orange-500">
-								<svg class="h-8 w-8" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-									<path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
-								</svg>
-							</div>
-							<div class="ml-4">
-								<h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">
-									{{ number_format($stats["unique_visitors_today"] ?? 0) }}</h3>
-								<p class="text-sm font-normal text-gray-500 dark:text-gray-400">Visiteurs uniques</p>
-							</div>
-						</div>
-					</div>
+			@endforeach
+		</div>
+
+		{{-- Évolution de l'audience --}}
+		<div class="mb-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+			<div class="mb-4">
+				<h2 class="text-lg font-semibold text-gray-900 dark:text-white">Évolution de l'audience</h2>
+				<p class="text-sm text-gray-500 dark:text-gray-400">Visiteurs uniques et pages vues par jour. Survole la courbe pour le détail.</p>
+			</div>
+			<x-admin.line-chart id="audience" :points="$m['daily']" :series="[
+			    ['key' => 'views', 'name' => 'Pages vues', 'var' => '--series-2'],
+			    ['key' => 'visitors', 'name' => 'Visiteurs uniques', 'var' => '--series-1'],
+			]" />
+		</div>
+
+		<div class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+			<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 xl:col-span-2">
+				<h2 class="text-lg font-semibold text-gray-900 dark:text-white">Pages les plus consultées</h2>
+				<p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Pages vues, {{ $periodLabel }}</p>
+				<x-admin.bar-list :items="collect($m['top_pages'])->map(fn($p) => ['label' => $p['label'], 'value' => $p['value'], 'hint' => $p['path']])->all()" unit="vues" />
+			</div>
+
+			<div class="space-y-6">
+				<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+					<h2 class="text-lg font-semibold text-gray-900 dark:text-white">Sources de trafic</h2>
+					<p class="mb-4 text-sm text-gray-500 dark:text-gray-400">D'où viennent les visiteurs</p>
+					<x-admin.bar-list :items="$m['sources']" unit="visiteurs" />
+				</div>
+				<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+					<h2 class="text-lg font-semibold text-gray-900 dark:text-white">Appareils</h2>
+					<p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Visiteurs uniques par type d'appareil</p>
+					<x-admin.bar-list :items="$m['devices']" unit="visiteurs" />
 				</div>
 			</div>
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
-				<!-- Carte Utilisateurs -->
-				<div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
-					<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-						<svg class="fill-gray-800 dark:fill-white/90" width="24" height="24" viewBox="0 0 24 24" fill="none"
-							xmlns="http://www.w3.org/2000/svg">
-							<path fill-rule="evenodd" clip-rule="evenodd"
-								d="M8.80443 5.60156C7.59109 5.60156 6.60749 6.58517 6.60749 7.79851C6.60749 9.01185 7.59109 9.99545 8.80443 9.99545C10.0178 9.99545 11.0014 9.01185 11.0014 7.79851C11.0014 6.58517 10.0178 5.60156 8.80443 5.60156ZM5.10749 7.79851C5.10749 5.75674 6.76267 4.10156 8.80443 4.10156C10.8462 4.10156 12.5014 5.75674 12.5014 7.79851C12.5014 9.84027 10.8462 11.4955 8.80443 11.4955C6.76267 11.4955 5.10749 9.84027 5.10749 7.79851Z"
-								fill="" />
-						</svg>
-					</div>
+		</div>
 
-					<div class="mt-5 flex items-end justify-between">
-						<div>
-							<span class="text-sm text-gray-500 dark:text-gray-400">Utilisateurs</span>
-							<h4 class="text-title-sm mt-2 font-bold text-blue-600 dark:text-white/90">
-								{{ number_format($stats["total_users"] ?? 0) }}
-							</h4>
-						</div>
-					</div>
-				</div>
-
-				<!-- Carte Total Blogs -->
-				<div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
-					<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-						<svg class="fill-gray-800 dark:fill-white/90" width="24" height="24" viewBox="0 0 24 24" fill="none"
-							xmlns="http://www.w3.org/2000/svg">
-							<path
-								d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-						</svg>
-					</div>
-
-					<div class="mt-5 flex items-end justify-between">
-						<div>
-							<span class="text-sm text-gray-500 dark:text-gray-400">Total Blogs</span>
-							<h4 class="text-title-sm mt-2 font-bold text-blue-600 dark:text-white/90">
-								{{ number_format($stats["total_blogs"] ?? 0) }}
-							</h4>
-						</div>
-
-						<span
-							class="bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500 flex items-center gap-1 rounded-full py-0.5 pl-2 pr-2.5 text-sm font-medium">
-							<svg class="fill-current text-green-500" width="12" height="12" viewBox="0 0 12 12" fill="none"
-								xmlns="http://www.w3.org/2000/svg">
-								<path fill-rule="evenodd" clip-rule="evenodd"
-									d="M5.56462 1.62393C5.70193 1.47072 5.90135 1.37432 6.12329 1.37432C6.1236 1.37432 6.12391 1.37432 6.12422 1.37432C6.31631 1.37415 6.50845 1.44731 6.65505 1.59381L9.65514 4.5918C9.94814 4.88459 9.94831 5.35947 9.65552 5.65246C9.36273 5.94546 8.88785 5.94562 8.59486 5.65283L6.87329 3.93247L6.87329 10.125C6.87329 10.5392 6.53751 10.875 6.12329 10.875C5.70908 10.875 5.37329 10.5392 5.37329 10.125L5.37329 3.93578L3.65516 5.65282C3.36218 5.94562 2.8873 5.94547 2.5945 5.65248C2.3017 5.35949 2.30185 4.88462 2.59484 4.59182L5.56462 1.62393Z"
-									fill="" />
-							</svg>
-							Actif
-						</span>
-					</div>
-				</div>
-
-				<!-- Carte Vues Hebdomadaires -->
-				<div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
-					<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-						<svg class="fill-gray-800 dark:fill-white/90" width="24" height="24" viewBox="0 0 24 24" fill="none"
-							xmlns="http://www.w3.org/2000/svg">
-							<path
-								d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
-						</svg>
-					</div>
-
-					<div class="mt-5 flex items-end justify-between">
-						<div>
-							<span class="text-sm text-gray-500 dark:text-gray-400">Vues Semaine</span>
-							<h4 class="text-title-sm mt-2 font-bold text-blue-600 dark:text-white/90">
-								{{ number_format($stats["page_views_week"] ?? 0) }}
-							</h4>
-						</div>
-
-						@php
-							$weeklyChange = $stats["page_views_week"] > 0 ? "up" : "stable";
-							$changePercent =
-							    $stats["page_views_week"] > 100 ? "+" . round(($stats["page_views_week"] / 100) * 10, 1) . "%" : "Nouveau";
-						@endphp
-
-						<span
-							class="{{ $weeklyChange === "up" ? "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500" : "bg-gray-50 text-gray-600 dark:bg-gray-500/15 dark:text-gray-500" }} flex items-center gap-1 rounded-full py-0.5 pl-2 pr-2.5 text-sm font-medium">
-							<svg class="{{ $weeklyChange === "up" ? "text-green-500" : "text-gray-500" }} fill-current" width="12"
-								height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path fill-rule="evenodd" clip-rule="evenodd"
-									d="M5.56462 1.62393C5.70193 1.47072 5.90135 1.37432 6.12329 1.37432C6.1236 1.37432 6.12391 1.37432 6.12422 1.37432C6.31631 1.37415 6.50845 1.44731 6.65505 1.59381L9.65514 4.5918C9.94814 4.88459 9.94831 5.35947 9.65552 5.65246C9.36273 5.94546 8.88785 5.94562 8.59486 5.65283L6.87329 3.93247L6.87329 10.125C6.87329 10.5392 6.53751 10.875 6.12329 10.875C5.70908 10.875 5.37329 10.5392 5.37329 10.125L5.37329 3.93578L3.65516 5.65282C3.36218 5.94562 2.8873 5.94547 2.5945 5.65248C2.3017 5.35949 2.30185 4.88462 2.59484 4.59182L5.56462 1.62393Z"
-									fill="" />
-							</svg>
-							{{ $changePercent }}
-						</span>
-					</div>
-				</div>
-
-				<!-- Carte Visiteurs Uniques Semaine -->
-				<div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
-					<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-						<svg class="fill-gray-800 dark:fill-white/90" width="24" height="24" viewBox="0 0 24 24" fill="none"
-							xmlns="http://www.w3.org/2000/svg">
-							<path
-								d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zM4 18v-4h3v7H5a1 1 0 01-1-1zM18 10v11a1 1 0 01-1 1h-2v-7h3zM12.5 11.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5S11 9.17 11 10s.67 1.5 1.5 1.5zM17 8a2 2 0 11-4 0 2 2 0 014 0zM12.5 13c-1.33 0-4 .67-4 2v6h8v-6c0-1.33-2.67-2-4-2z" />
-						</svg>
-					</div>
-
-					<div class="mt-5 flex items-end justify-between">
-						<div>
-							<span class="text-sm text-gray-500 dark:text-gray-400">Visiteurs Uniques</span>
-							<h4 class="text-title-sm mt-2 font-bold text-blue-600 dark:text-white/90">
-								{{ number_format($stats["unique_visitors_week"] ?? 0) }}
-							</h4>
-						</div>
-
-						<span
-							class="bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500 flex items-center gap-1 rounded-full py-0.5 pl-2 pr-2.5 text-sm font-medium">
-							<svg class="fill-current text-green-500" width="12" height="12" viewBox="0 0 12 12" fill="none"
-								xmlns="http://www.w3.org/2000/svg">
-								<path fill-rule="evenodd" clip-rule="evenodd"
-									d="M5.56462 1.62393C5.70193 1.47072 5.90135 1.37432 6.12329 1.37432C6.1236 1.37432 6.12391 1.37432 6.12422 1.37432C6.31631 1.37415 6.50845 1.44731 6.65505 1.59381L9.65514 4.5918C9.94814 4.88459 9.94831 5.35947 9.65552 5.65246C9.36273 5.94546 8.88785 5.94562 8.59486 5.65283L6.87329 3.93247L6.87329 10.125C6.87329 10.5392 6.53751 10.875 6.12329 10.875C5.70908 10.875 5.37329 10.5392 5.37329 10.125L5.37329 3.93578L3.65516 5.65282C3.36218 5.94562 2.8873 5.94547 2.5945 5.65248C2.3017 5.35949 2.30185 4.88462 2.59484 4.59182L5.56462 1.62393Z"
-									fill="" />
-							</svg>
-							Semaine
-						</span>
-					</div>
-				</div>
-			</div>
-			<!-- Widget Activité Récente -->
-			<div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+		<div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+			{{-- Derniers messages --}}
+			<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 xl:col-span-2">
 				<div class="mb-4 flex items-center justify-between">
-					<h3 class="text-lg font-semibold text-gray-900 dark:text-white">Activité Récente</h3>
-					<div class="flex-shrink-0">
-						<a href="{{ route("admin.reports.index") }}"
-							class="text-primary-700 dark:text-primary-500 rounded-lg p-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">
-							Voir tout
-						</a>
-					</div>
+					<h2 class="text-lg font-semibold text-gray-900 dark:text-white">Derniers messages reçus</h2>
+					<a href="{{ route("admin.contacts.index") }}" class="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400">Tout voir</a>
 				</div>
-				<ol class="relative border-l border-gray-200 dark:border-gray-700">
-					@forelse($recentActivities as $activity)
-						<li class="mb-10 ml-4">
-							<div
-								class="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-white bg-gray-200 dark:border-gray-800 dark:bg-gray-700">
-							</div>
-							<time class="mb-1 text-sm font-normal leading-none text-gray-400 dark:text-gray-500">
-								{{ $activity->created_at->format("d M Y H:i") }}
-							</time>
-							<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-								{{ ucfirst($activity->action) }}
-							</h3>
-							<p class="mb-4 text-base font-normal text-gray-500 dark:text-gray-400">
-								@if ($activity->user)
-									Par {{ $activity->user->name }}
-								@else
-									Utilisateur anonyme
-								@endif
-								@if ($activity->model_type)
-									- {{ class_basename($activity->model_type) }}
-								@endif
-							</p>
+				<ul class="divide-y divide-gray-100 dark:divide-gray-700">
+					@forelse ($m["recent_contacts"] as $contact)
+						<li>
+							<a href="{{ route("admin.contacts.show", $contact) }}" class="flex items-start gap-3 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/40">
+								<span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+									{{ Str::upper(Str::substr($contact->name, 0, 1)) }}
+								</span>
+								<span class="min-w-0 flex-1">
+									<span class="flex items-center gap-2">
+										<span class="truncate font-medium text-gray-900 dark:text-white">{{ $contact->name }}</span>
+										@if ($contact->status === "new")
+											<span class="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-800 dark:bg-orange-900/40 dark:text-orange-200">
+												<span class="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true"></span>Nouveau
+											</span>
+										@endif
+									</span>
+									<span class="block truncate text-sm text-gray-500 dark:text-gray-400">{{ $contact->subject ?: Str::limit($contact->message, 80) }}</span>
+								</span>
+								<span class="shrink-0 text-xs text-gray-400">{{ $contact->created_at->diffForHumans() }}</span>
+							</a>
 						</li>
 					@empty
-						<li class="mb-10 ml-4">
-							<div
-								class="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-white bg-gray-200 dark:border-gray-800 dark:bg-gray-700">
-							</div>
-							<h3 class="text-lg font-semibold text-gray-900 dark:text-white">Aucune activité récente</h3>
-							<p class="text-base font-normal text-gray-500 dark:text-gray-400">
-								Les activités des utilisateurs apparaîtront ici
-							</p>
-						</li>
+						<li class="py-6 text-center text-sm text-gray-500 dark:text-gray-400">Aucun message pour le moment.</li>
 					@endforelse
-				</ol>
+				</ul>
 			</div>
-			<!-- Widget Pages Populaires -->
-			<div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
-				<div class="mb-4 flex items-center justify-between">
-					<h3 class="text-lg font-semibold text-gray-900 dark:text-white">Pages Populaires</h3>
-					<div class="flex-shrink-0">
-						<a href="{{ route("admin.reports.traffic") }}"
-							class="text-primary-700 dark:text-primary-500 rounded-lg p-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">
-							Voir tout
-						</a>
-					</div>
+
+			<div class="space-y-6">
+				{{-- État du contenu --}}
+				<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+					<h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Contenu du site</h2>
+					<dl class="divide-y divide-gray-100 dark:divide-gray-700">
+						@foreach ($m["content"] as $item)
+							<div class="flex items-center justify-between py-2.5">
+								<dt class="text-sm text-gray-600 dark:text-gray-300">
+									@if ($item["route"] && (!$item["can"] || auth()->user()->can($item["can"])))
+										<a href="{{ route($item["route"]) }}" class="hover:text-blue-600 hover:underline">{{ $item["label"] }}</a>
+									@else
+										{{ $item["label"] }}
+									@endif
+									@if ($item["extra"] && !Str::startsWith($item["extra"], "0 "))
+										<span class="block text-xs text-gray-400">{{ $item["extra"] }}</span>
+									@endif
+								</dt>
+								<dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ $item["value"] }}</dd>
+							</div>
+						@endforeach
+					</dl>
 				</div>
-				<div class="flow-root">
-					<ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
-						@forelse($popularPages as $index => $page)
-							<li class="py-3 sm:py-4">
-								<div class="flex items-center space-x-4">
-									<div class="flex-shrink-0">
-										<div class="bg-primary-100 dark:bg-primary-900 flex h-8 w-8 items-center justify-center rounded-full">
-											<span class="text-primary-600 dark:text-primary-500">{{ $index + 1 }}</span>
-										</div>
-									</div>
-									<div class="min-w-0 flex-1">
-										<p class="truncate text-sm font-medium text-gray-900 dark:text-white">
-											{{ $page["url"] ?? "Page inconnue" }}
-										</p>
-										<p class="truncate text-sm text-gray-500 dark:text-gray-400">
-											{{ number_format($page["views"] ?? 0) }} vues
-										</p>
-									</div>
-									<div class="inline-flex items-center">
-										<span
-											class="mr-2 rounded bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-											{{ $page["percentage"] ?? "0" }}%
-										</span>
-									</div>
-								</div>
-							</li>
-						@empty
-							<li class="py-3 sm:py-4">
-								<div class="flex items-center space-x-4">
-									<div class="flex-shrink-0">
-										<div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-900">
-											<span class="text-gray-600 dark:text-gray-500">-</span>
-										</div>
-									</div>
-									<div class="min-w-0 flex-1">
-										<p class="truncate text-sm font-medium text-gray-900 dark:text-white">
-											Aucune donnée disponible
-										</p>
-										<p class="truncate text-sm text-gray-500 dark:text-gray-400">
-											Les pages populaires apparaîtront ici
-										</p>
-									</div>
-								</div>
-							</li>
-						@endforelse
-					</ul>
+
+				{{-- Articles les plus lus --}}
+				<div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+					<h2 class="text-lg font-semibold text-gray-900 dark:text-white">Articles les plus lus</h2>
+					<p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Lectures sur le blog, {{ $periodLabel }}</p>
+					<x-admin.bar-list :items="$m['top_posts']" unit="lectures" color="--series-2"
+						empty="Aucune lecture d'article sur cette période." />
 				</div>
 			</div>
 		</div>

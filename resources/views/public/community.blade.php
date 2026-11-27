@@ -180,11 +180,11 @@
 			<!-- Galerie photos de la communauté -->
 			<div class="mb-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
 				<div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-					<img src="{{ asset("build/assets/images/technologie_in_community.jpg") }}" alt="Enfants de la communauté"
+					<img src="{{ asset("images/technologie_in_community.jpg") }}" alt="Enfants de la communauté"
 						class="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
 				</div>
 				<div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-					<img src="{{ asset("build/assets/images/peuple_suvevre_in_war.jpg") }}" alt="Déploiement d'infrastructure réseau"
+					<img src="{{ asset("images/peuple_suvevre_in_war.jpg") }}" alt="Déploiement d'infrastructure réseau"
 						class="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
 				</div>
 			</div>

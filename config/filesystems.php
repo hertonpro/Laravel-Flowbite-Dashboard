@@ -44,6 +44,16 @@ return [
             'throw' => false,
         ],
 
+        // Fichiers envoyés depuis l'admin (images du blog…), écrits directement dans public/uploads :
+        // pas besoin de `php artisan storage:link` (souvent impossible sur un hébergement mutualisé).
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => env('APP_URL').'/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
