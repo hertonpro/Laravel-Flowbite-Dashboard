@@ -26,13 +26,25 @@ services:
     labels:
       - "traefik.enable=true"
 
-      # 1. Router HTTPS
-      - "traefik.http.routers.herton.rule=Host(`herton.pro`) || Host(`www.herton.pro`) || Host(`herton.cloud`) || Host(`www.herton.cloud`)"
+      # 1. Router HTTPS du domaine principal : herton.pro
+      - "traefik.http.routers.herton.rule=Host(`herton.pro`)"
       - "traefik.http.routers.herton.entrypoints=websecure"
       - "traefik.http.routers.herton.tls.certresolver=letsencrypt"
       - "traefik.http.routers.herton.middlewares=herton-https-headers"
+      - "traefik.http.routers.herton.service=herton"
 
-      # 2. Redirection HTTP -> HTTPS
+      # 1b. Autres domaines -> redirection permanente (301) vers https://herton.pro
+      #     (en gardant le chemin : herton.cloud/contact -> herton.pro/contact)
+      - "traefik.http.routers.herton-alias.rule=Host(`www.herton.pro`) || Host(`herton.cloud`) || Host(`www.herton.cloud`)"
+      - "traefik.http.routers.herton-alias.entrypoints=websecure"
+      - "traefik.http.routers.herton-alias.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.herton-alias.middlewares=herton-to-main"
+      - "traefik.http.routers.herton-alias.service=herton"
+      - "traefik.http.middlewares.herton-to-main.redirectregex.regex=^https?://[^/]+(.*)"
+      - "traefik.http.middlewares.herton-to-main.redirectregex.replacement=https://herton.pro$${1}"
+      - "traefik.http.middlewares.herton-to-main.redirectregex.permanent=true"
+
+      # 2. Redirection HTTP -> HTTPS (tous les domaines)
       - "traefik.http.routers.herton-http.rule=Host(`herton.pro`) || Host(`www.herton.pro`) || Host(`herton.cloud`) || Host(`www.herton.cloud`)"
       - "traefik.http.routers.herton-http.entrypoints=web"
       - "traefik.http.routers.herton-http.middlewares=herton-redirect-https"
