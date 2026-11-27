@@ -27,13 +27,13 @@ services:
       - "traefik.enable=true"
 
       # 1. Router HTTPS
-      - "traefik.http.routers.herton.rule=Host(`herton.pro`, `herton.cloud`) || Host(`www.herton.pro`)"
+      - "traefik.http.routers.herton.rule=Host(`herton.pro`) || Host(`www.herton.pro`) || Host(`herton.cloud`) || Host(`www.herton.cloud`)"
       - "traefik.http.routers.herton.entrypoints=websecure"
       - "traefik.http.routers.herton.tls.certresolver=letsencrypt"
       - "traefik.http.routers.herton.middlewares=herton-https-headers"
 
       # 2. Redirection HTTP -> HTTPS
-      - "traefik.http.routers.herton-http.rule=Host(`herton.pro`, `herton.cloud`) || Host(`www.herton.pro`)"
+      - "traefik.http.routers.herton-http.rule=Host(`herton.pro`) || Host(`www.herton.pro`) || Host(`herton.cloud`) || Host(`www.herton.cloud`)"
       - "traefik.http.routers.herton-http.entrypoints=web"
       - "traefik.http.routers.herton-http.middlewares=herton-redirect-https"
       - "traefik.http.middlewares.herton-redirect-https.redirectscheme.scheme=https"
