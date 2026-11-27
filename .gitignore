@@ -20,6 +20,4 @@ yarn-error.log
 .DS_Store
 /_media-originaux
 
-# Copie de la base de production : ne jamais committer (dépôt public)
-/docker/seed/*.sqlite
 _nul
