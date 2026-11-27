@@ -25,6 +25,8 @@ services:
 
     labels:
       - "traefik.enable=true"
+      # Réseau que Traefik doit utiliser pour joindre le conteneur (évite les 502)
+      - "traefik.docker.network=dokploy-network"
 
       # 1. Router HTTPS du domaine principal : herton.pro
       - "traefik.http.routers.herton.rule=Host(`herton.pro`)"
