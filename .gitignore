@@ -18,3 +18,8 @@ yarn-error.log
 /.idea
 /.vscode
 .DS_Store
+/_media-originaux
+
+# Copie de la base de production : ne jamais committer (dépôt public)
+/docker/seed/*.sqlite
+_nul

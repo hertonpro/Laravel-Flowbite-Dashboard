@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    # Pas de port public : Traefik (Dokploy) s'occupe du routage.
+    env_file:
+      - .env
+    environment:
+      APP_KEY: ${APP_KEY:?Configure APP_KEY in Dokploy}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/data/database.sqlite
+
+    # Données persistantes : conservées entre les déploiements.
+    volumes:
+      - herton_db:/var/www/html/database/data
+      - herton_uploads:/var/www/html/public/uploads
+      - herton_awards:/var/www/html/public/images/awards/uploads
+      - herton_realizations:/var/www/html/public/images/realizations/uploads
+      - herton_solutions:/var/www/html/public/images/solutions/uploads
+      - herton_storage:/var/www/html/storage/app
+
+    networks:
+      - dokploy-network
+
+    labels:
+      - "traefik.enable=true"
+
+      # 1. Router HTTPS
+      - "traefik.http.routers.herton.rule=Host(`herton.pro`) || Host(`www.herton.pro`)"
+      - "traefik.http.routers.herton.entrypoints=websecure"
+      - "traefik.http.routers.herton.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.herton.middlewares=herton-https-headers"
+
+      # 2. Redirection HTTP -> HTTPS
+      - "traefik.http.routers.herton-http.rule=Host(`herton.pro`) || Host(`www.herton.pro`)"
+      - "traefik.http.routers.herton-http.entrypoints=web"
+      - "traefik.http.routers.herton-http.middlewares=herton-redirect-https"
+      - "traefik.http.middlewares.herton-redirect-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.herton-redirect-https.redirectscheme.permanent=true"
+
+      # 3. En-têtes pour que Laravel sache qu'il est derrière HTTPS
+      - "traefik.http.middlewares.herton-https-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.herton-https-headers.headers.customrequestheaders.X-Forwarded-Port=443"
+      - "traefik.http.middlewares.herton-https-headers.headers.sslproxyheaders.X-Forwarded-Proto=https"
+
+      # 4. Port interne de l'application
+      - "traefik.http.services.herton.loadbalancer.server.port=80"
+
+networks:
+  dokploy-network:
+    external: true
+
+volumes:
+  herton_db:
+  herton_uploads:
+  herton_awards:
+  herton_realizations:
+  herton_solutions:
+  herton_storage:
