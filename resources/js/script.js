@@ -78,10 +78,12 @@ const initPublicLayout = () => {
 
       mobileServicesList.className = "hidden space-y-2 pl-4 pt-2";
       mobileServicesList.innerHTML = `
-          <a href="#" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Audit & Conseil</a>
-          <a href="#" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Déploiement</a>
-          <a href="#" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Sécurité</a>
-          <a href="#" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Support</a>
+          <a href="/infra" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Infrastructures IT</a>
+          <a href="/networks" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Réseaux & Connectivité</a>
+          <a href="/phone" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Téléphonie sur IP</a>
+          <a href="/security" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Smart Security</a>
+          <a href="/cloud" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Solutions Cloud</a>
+          <a href="/development" class="block text-sm font-medium text-gray-600 hover:text-brand-black">Développement</a>
         `;
 
       mobileMenu

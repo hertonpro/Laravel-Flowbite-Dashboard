@@ -41,6 +41,9 @@ Route::get('/realizations/{slug}', [WebController::class, 'showRealization'])->n
 Route::get('/blog', [WebController::class, 'blog'])->name('blog.index')->middleware(\App\Http\Middleware\TrackPageViews::class);
 Route::get('/blog/{slug}', [WebController::class, 'showBlog'])->name('blog.show')->middleware(\App\Http\Middleware\TrackPageViews::class);
 
+// SEO
+Route::get('/sitemap.xml', [WebController::class, 'sitemap'])->name('sitemap');
+
 // Solutions
 Route::get('/nos-solutions', [WebController::class, 'solutions'])->name('solutions.index')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);
 Route::get('/solutions/smart-mining', [SolutionController::class, 'smartMining'])->name('solutions.smart-mining')->middleware('web')->middleware(\App\Http\Middleware\TrackPageViews::class);

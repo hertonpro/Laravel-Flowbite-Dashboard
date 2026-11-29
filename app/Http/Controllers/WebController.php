@@ -103,4 +103,54 @@ class WebController extends Controller
 
         return view('public.blog.show', compact('post', 'recent'));
     }
+
+    /** Sitemap XML : pages fixes + articles publiés + réalisations actives. */
+    public function sitemap()
+    {
+        $static = [
+            ['home', 'weekly', '1.0'],
+            ['infra', 'monthly', '0.8'],
+            ['networks', 'monthly', '0.8'],
+            ['phone', 'monthly', '0.8'],
+            ['security', 'monthly', '0.8'],
+            ['cloud', 'monthly', '0.8'],
+            ['development', 'monthly', '0.8'],
+            ['solutions.index', 'monthly', '0.8'],
+            ['solutions.smart-mining', 'monthly', '0.7'],
+            ['about', 'monthly', '0.6'],
+            ['community', 'monthly', '0.6'],
+            ['realizations', 'weekly', '0.7'],
+            ['blog.index', 'weekly', '0.7'],
+            ['contact', 'yearly', '0.5'],
+        ];
+
+        $urls = collect($static)->map(fn ($p) => [
+            'loc' => route($p[0]),
+            'lastmod' => null,
+            'changefreq' => $p[1],
+            'priority' => $p[2],
+        ]);
+
+        foreach (Blog::published()->get(['slug', 'updated_at']) as $post) {
+            $urls->push([
+                'loc' => route('blog.show', $post->slug),
+                'lastmod' => $post->updated_at,
+                'changefreq' => 'monthly',
+                'priority' => '0.6',
+            ]);
+        }
+
+        foreach (Realization::active()->get(['slug', 'updated_at']) as $realization) {
+            $urls->push([
+                'loc' => route('realizations.show', $realization->slug),
+                'lastmod' => $realization->updated_at,
+                'changefreq' => 'monthly',
+                'priority' => '0.6',
+            ]);
+        }
+
+        return response()
+            ->view('sitemap', ['urls' => $urls])
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
 }

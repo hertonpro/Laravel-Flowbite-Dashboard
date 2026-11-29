@@ -12,10 +12,12 @@
 		    "Herton.pro accompagne les entreprises dans leur transformation digitale : réseaux, infrastructures IT, téléphonie, sécurité physique, cloud et développement logiciel sur mesure.";
 		$metaImage = $metaImage ?? url("/icon.svg");
 		$metaUrl = $metaUrl ?? url()->current();
+		$ogLocale = ["fr" => "fr_FR", "en" => "en_US"][app()->getLocale()] ?? "fr_FR";
 	@endphp
 
 	<title>{{ $metaTitle }}</title>
 	<meta name="description" content="{{ $metaDesc }}" />
+	<link rel="canonical" href="{{ $metaUrl }}" />
 
 	{{-- Open Graph (Facebook, LinkedIn, WhatsApp…) --}}
 	<meta property="og:type" content="website" />
@@ -24,7 +26,7 @@
 	<meta property="og:description" content="{{ $metaDesc }}" />
 	<meta property="og:image" content="{{ $metaImage }}" />
 	<meta property="og:site_name" content="Herton.pro" />
-	<meta property="og:locale" content="{{ str_replace("-", "_", app()->getLocale()) }}" />
+	<meta property="og:locale" content="{{ $ogLocale }}" />
 
 	{{-- Twitter / X Card --}}
 	<meta name="twitter:card" content="summary_large_image" />
@@ -226,7 +228,6 @@
 							"text-brand-orange font-semibold" => request()->routeIs("blog.*"),
 							"text-gray-600 hover:text-brand-black" => !request()->routeIs("blog.*"),
 						])>Blog</a>
-						<a href="#" class="hover:text-brand-black block text-sm font-medium text-gray-600">Support</a>
 						<a href="{{ route("contact") }}"
 							class="bg-brand-orange hover:bg-brand-black mt-3 block w-full rounded-[4px] px-4 py-2 text-left text-[12px] font-bold text-white transition-colors">
 							Contact
@@ -274,7 +275,7 @@
 
 	<footer class="bg-white pb-12 pt-24">
 		<div class="mx-auto max-w-[1440px] px-6">
-			<div class="mb-20 grid grid-cols-2 gap-12 md:grid-cols-5">
+			<div class="mb-20 grid grid-cols-2 gap-12 md:grid-cols-4">
 				<div>
 					<h4 class="mb-6 text-[12px] font-bold uppercase tracking-wider text-gray-400">
 						Entreprise
@@ -288,57 +289,56 @@
 							<a href="{{ route("solutions.index") }}" class="hover:text-brand-orange">Nos solutions</a>
 						</li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Carrières</a>
+							<a href="{{ route("about") }}" class="hover:text-brand-orange">À propos</a>
 						</li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Centre de Confiance</a>
+							<a href="{{ route("community") }}" class="hover:text-brand-orange">Communauté</a>
 						</li>
 						<li>
 							<a href="{{ route("contact") }}" class="hover:text-brand-orange">Contactez-nous</a>
 						</li>
 					</ul>
 				</div>
-				<div>
-					<h4 class="mb-6 text-[12px] font-bold uppercase tracking-wider text-gray-400">
-						Formation
-					</h4>
-					<ul class="space-y-3 text-[13px] text-gray-600">
-						<li><a href="#" class="hover:text-brand-orange">Cours</a></li>
-						<li>
-							<a href="#" class="hover:text-brand-orange">Calendrier</a>
-						</li>
-						<li>
-							<a href="#" class="hover:text-brand-orange">Formateurs</a>
-						</li>
-					</ul>
-				</div>
+				{{-- Colonnes « Formation » (Cours, Calendrier, Formateurs) et « Outils » (WiFiman, UISP, Design IT)
+				     retirées tant que ces pages n'existent pas : des liens « # » nuisent au SEO. --}}
 				<div>
 					<h4 class="mb-6 text-[12px] font-bold uppercase tracking-wider text-gray-400">
 						Services
 					</h4>
 					<ul class="space-y-3 text-[13px] text-gray-600">
 						<li>
-							<a href="#" class="hover:text-brand-orange">Audit Réseau</a>
+							<a href="{{ route("infra") }}" class="hover:text-brand-orange">Infrastructures IT</a>
 						</li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Installation</a>
+							<a href="{{ route("networks") }}" class="hover:text-brand-orange">Réseaux & Connectivité</a>
 						</li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Maintenance</a>
+							<a href="{{ route("phone") }}" class="hover:text-brand-orange">Téléphonie sur IP</a>
+						</li>
+						<li>
+							<a href="{{ route("security") }}" class="hover:text-brand-orange">Smart Security</a>
+						</li>
+						<li>
+							<a href="{{ route("cloud") }}" class="hover:text-brand-orange">Solutions Cloud</a>
+						</li>
+						<li>
+							<a href="{{ route("development") }}" class="hover:text-brand-orange">Développement</a>
 						</li>
 					</ul>
 				</div>
 				<div>
 					<h4 class="mb-6 text-[12px] font-bold uppercase tracking-wider text-gray-400">
-						Outils
+						Solutions
 					</h4>
 					<ul class="space-y-3 text-[13px] text-gray-600">
 						<li>
-							<a href="#" class="hover:text-brand-orange">WiFiman</a>
+							<a href="{{ route("solutions.smart-mining") }}" class="hover:text-brand-orange">Smart Mining</a>
 						</li>
-						<li><a href="#" class="hover:text-brand-orange">UISP</a></li>
 						<li>
-							<a href="#" class="hover:text-brand-orange">Design IT</a>
+							<a href="{{ route("realizations") }}" class="hover:text-brand-orange">Réalisations</a>
+						</li>
+						<li>
+							<a href="{{ route("contact") }}" class="hover:text-brand-orange">Demander un audit</a>
 						</li>
 					</ul>
 				</div>
@@ -387,11 +387,10 @@
 			</div>
 			<div
 				class="flex flex-col items-center justify-between gap-6 border-t border-gray-100 pt-8 text-[11px] text-gray-400 md:flex-row">
+				{{-- À réactiver quand les pages existeront : Conditions d'utilisation, Politique de confidentialité,
+				     Mentions légales, Cookies. --}}
 				<div class="flex gap-6">
-					<a href="#" class="hover:text-brand-orange">Conditions d'utilisation</a>
-					<a href="#" class="hover:text-brand-orange">Politique de confidentialité</a>
-					<a href="#" class="hover:text-brand-orange">Mentions légales</a>
-					<a href="#" class="hover:text-brand-orange">Cookies</a>
+					<a href="{{ route("contact") }}" class="hover:text-brand-orange">Contact</a>
 				</div>
 				<p>© 2026 Herton.pro. Tous droits réservés.</p>
 			</div>
