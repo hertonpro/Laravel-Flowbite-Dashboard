@@ -9,6 +9,7 @@
 		<meta name="theme" content="{{ session("theme", "system") }}">
 
 		<title>{{ config("app.name", "Laravel") }}</title>
+		@include("partials.favicon")
 
 		<!-- Fonts -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">

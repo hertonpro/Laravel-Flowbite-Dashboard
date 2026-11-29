@@ -32,7 +32,7 @@
 	<meta name="twitter:description" content="{{ $metaDesc }}" />
 	<meta name="twitter:image" content="{{ $metaImage }}" />
 
-	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+	@include("partials.favicon")
 	@vite(["resources/css/style.css", "resources/js/script.js"])
 	@livewireStyles
 </head>

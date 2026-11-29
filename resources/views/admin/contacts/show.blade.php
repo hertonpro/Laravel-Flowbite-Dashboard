@@ -66,6 +66,18 @@
 				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __("Date") }}</h3>
 				<p class="mt-1 text-base text-gray-900 dark:text-white">{{ $contact->created_at->format("Y-m-d H:i") }}</p>
 			</div>
+			<div>
+				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">État</h3>
+				<p class="mt-1">
+					@if ($contact->status === "new")
+						<span class="inline-flex rounded-full bg-red-100 px-2 text-xs font-semibold leading-5 text-red-800">{{ __("New") }}</span>
+					@elseif ($contact->status === "replied")
+						<span class="inline-flex rounded-full bg-blue-100 px-2 text-xs font-semibold leading-5 text-blue-800">{{ __("Replied") }}</span>
+					@else
+						<span class="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">{{ __("Read") }}</span>
+					@endif
+				</p>
+			</div>
 			<div class="col-span-1 md:col-span-2">
 				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __("Subject") }}</h3>
 				<p class="mt-1 text-base font-semibold text-gray-900 dark:text-white">{{ $contact->subject }}</p>

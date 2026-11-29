@@ -47,7 +47,13 @@ class DashboardMetrics
     {
         $days = in_array($days, self::PERIODS, true) ? $days : 30;
 
-        return Cache::remember("dashboard_metrics_{$days}", 300, fn () => $this->compute($days));
+        $data = Cache::remember("dashboard_metrics_{$days}", 300, fn () => $this->compute($days));
+
+        // L'état des messages change dès qu'on en ouvre un : jamais mis en cache.
+        $data['kpis']['contacts']['unread'] = Contact::where('status', 'new')->count();
+        $data['recent_contacts'] = Contact::latest()->limit(5)->get();
+
+        return $data;
     }
 
     private function compute(int $days): array
@@ -77,7 +83,6 @@ class DashboardMetrics
                 'contacts' => [
                     'value' => $newContacts,
                     'delta' => $this->delta($newContacts, $prevContacts),
-                    'unread' => Contact::where('status', 'new')->count(),
                 ],
             ],
             'daily' => $this->daily($start, $end),
@@ -92,7 +97,6 @@ class DashboardMetrics
                 ['label' => 'Reconnaissances', 'value' => Award::active()->count(), 'extra' => null, 'route' => 'admin.awards.index', 'can' => 'view awards'],
                 ['label' => 'Logos clients', 'value' => count(glob(public_path('images/clients/*.{webp,png,jpg,jpeg}'), GLOB_BRACE) ?: []), 'extra' => null, 'route' => null, 'can' => null],
             ],
-            'recent_contacts' => Contact::latest()->limit(5)->get(),
         ];
     }
 

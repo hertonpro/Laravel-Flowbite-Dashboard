@@ -91,5 +91,10 @@
     "Blog updated successfully": "Blog mis à jour avec succès",
     "Blog deleted successfully": "Blog supprimé avec succès",
     "Are you sure you want to delete this blog?": "Êtes-vous sûr de vouloir supprimer ce blog ?",
-    "New blog": "Nouveau blog"
+    "New blog": "Nouveau blog",
+    "New": "Nouveau",
+    "Read": "Lu",
+    "Replied": "Répondu",
+    "Mark Read": "Marquer lu",
+    "Mark as Read": "Marquer comme lu"
 }

@@ -35,61 +35,79 @@
 					<span class="sr-only">Basculer le mode sombre</span>
 				</button>
 
-				<!-- Notifications -->
+				<!-- Notifications : messages de contact non lus -->
+				@php
+					$unreadCount = \App\Models\Contact::where('status', 'new')->count();
+					$unreadContacts = $unreadCount
+					    ? \App\Models\Contact::where('status', 'new')->latest()->limit(5)->get()
+					    : collect();
+				@endphp
 				<button type="button" data-dropdown-toggle="notification-dropdown"
 					class="relative mr-3 inline-flex items-center rounded-lg p-2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-					<span class="sr-only">Voir les notifications</span>
+					<span class="sr-only">Voir les notifications ({{ $unreadCount }} non lue(s))</span>
 					<!-- Bell Icon -->
 					<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
 							d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
 						</path>
 					</svg>
-					<!-- Notification Badge -->
-					<div
-						class="absolute -right-1 -top-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
-						5
-					</div>
+					@if ($unreadCount > 0)
+						<!-- Notification Badge -->
+						<div
+							class="absolute -right-1 -top-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white">
+							{{ $unreadCount > 9 ? '9+' : $unreadCount }}
+						</div>
+					@endif
 				</button>
 				<!-- Dropdown menu -->
 				<div
-					class="z-50 my-4 hidden max-w-sm list-none divide-y divide-gray-100 overflow-hidden rounded-xl bg-white text-base shadow-lg dark:divide-gray-600 dark:bg-gray-700"
+					class="z-50 my-4 hidden w-80 max-w-sm list-none divide-y divide-gray-100 overflow-hidden rounded-xl bg-white text-base shadow-lg dark:divide-gray-600 dark:bg-gray-700"
 					id="notification-dropdown">
 					<div
-						class="block bg-gray-50 px-4 py-2 text-center text-base font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-400">
-						Notifications
+						class="flex items-center justify-between bg-gray-50 px-4 py-2 text-base font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+						<span>Notifications</span>
+						@if ($unreadCount > 0)
+							<form method="POST" action="{{ route('admin.contacts.markAllAsRead') }}">
+								@csrf
+								@method('PATCH')
+								<button type="submit" class="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
+									Tout marquer comme lu
+								</button>
+							</form>
+						@endif
 					</div>
-					<div class="divide-y divide-gray-100 dark:divide-gray-700">
-						<a href="#" class="flex px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-600">
-							<div class="flex-shrink-0">
-								<img class="h-11 w-11 rounded-full" src="https://ui-avatars.com/api/?name=John+Doe" alt="John Doe">
-							</div>
-							<div class="w-full pl-3">
-								<div class="mb-1.5 text-sm font-normal text-gray-500 dark:text-gray-400">
-									Nouveau message de <span class="font-semibold text-gray-900 dark:text-white">John
-										Doe</span>
+					<div class="max-h-96 divide-y divide-gray-100 overflow-y-auto dark:divide-gray-600">
+						@forelse ($unreadContacts as $notif)
+							<a href="{{ route('admin.contacts.show', $notif) }}" class="flex px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-600">
+								<div class="flex-shrink-0">
+									<div class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 text-sm font-bold uppercase text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+										{{ collect(preg_split('/\s+/', trim((string) $notif->name)))->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('') ?: '?' }}
+									</div>
 								</div>
-								<div class="text-primary-700 dark:text-primary-400 text-xs font-medium">
-									Il y a 10 minutes
+								<div class="w-full min-w-0 pl-3">
+									<div class="mb-1 text-sm font-normal text-gray-500 dark:text-gray-400">
+										Nouveau message de <span class="font-semibold text-gray-900 dark:text-white">{{ $notif->name }}</span>
+									</div>
+									<div class="mb-1.5 truncate text-xs text-gray-500 dark:text-gray-400">
+										{{ $notif->subject ?: \Illuminate\Support\Str::limit((string) $notif->message, 60) }}
+									</div>
+									<div class="text-xs font-medium text-blue-600 dark:text-blue-400">
+										{{ $notif->created_at?->locale('fr')->diffForHumans() }}
+									</div>
 								</div>
+							</a>
+						@empty
+							<div class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+								Aucune nouvelle notification
 							</div>
-						</a>
-						<a href="#" class="flex px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-600">
-							<div class="flex-shrink-0">
-								<img class="h-11 w-11 rounded-full" src="https://ui-avatars.com/api/?name=Jane+Smith" alt="Jane Smith">
+						@endforelse
+						@if ($unreadCount > $unreadContacts->count())
+							<div class="px-4 py-2 text-center text-xs text-gray-500 dark:text-gray-400">
+								… et {{ $unreadCount - $unreadContacts->count() }} autre(s) message(s) non lu(s)
 							</div>
-							<div class="w-full pl-3">
-								<div class="mb-1.5 text-sm font-normal text-gray-500 dark:text-gray-400">
-									<span class="font-semibold text-gray-900 dark:text-white">Jane Smith</span> a
-									commenté votre publication
-								</div>
-								<div class="text-primary-700 dark:text-primary-400 text-xs font-medium">
-									Il y a 1 heure
-								</div>
-							</div>
-						</a>
+						@endif
 					</div>
-					<a href="#"
+					<a href="{{ route('admin.contacts.index') }}"
 						class="block bg-gray-50 py-2 text-center text-base font-medium text-gray-900 hover:bg-gray-100 dark:bg-gray-700 dark:text-white dark:hover:underline">
 						<div class="inline-flex items-center">
 							<svg class="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
@@ -98,7 +116,7 @@
 									d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
 									clip-rule="evenodd"></path>
 							</svg>
-							Voir toutes les notifications
+							Voir tous les messages
 						</div>
 					</a>
 				</div>
